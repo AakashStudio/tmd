@@ -7,7 +7,6 @@ import { BottomNav } from "@/components/navigation/BottomNav";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthModal } from "@/components/auth/AuthModal";
-import { PaymentInformationModal } from "@/components/payments/PaymentInformationModal";
 import {
   ArrowLeft,
   X,
@@ -44,6 +43,24 @@ const PLAN_RANKS: Record<string, number> = {
   PRO_499: 3,
 };
 
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve(false);
+    if ((window as any).Razorpay) return resolve(true);
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener("load", () => resolve(true));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function PlansPage() {
   const router = useRouter();
   const { profile, entitlements, refreshProfile } = useProfile();
@@ -55,7 +72,6 @@ export default function PlansPage() {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [selectedPlanCode, setSelectedPlanCode] = useState<string>("TIER_149");
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [showPaymentInfoModal, setShowPaymentInfoModal] = useState<boolean>(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -157,7 +173,7 @@ export default function PlansPage() {
     await refreshUser();
 
     setSuccessMessage(
-      `Success! You are now upgraded to ${currentSelectedPkg.title} TMD Gold. All features are active! 🎉`
+      `Success! You are now upgraded to ${currentSelectedPkg.title}. All VIP features are active! 🎉`
     );
 
     // Reload plans
@@ -166,6 +182,108 @@ export default function PlansPage() {
       const pData = await plansRes.json();
       setPlans(pData.plans || []);
       setSubscription(pData.subscription || null);
+    }
+  };
+
+  const handleExecutePayment = async () => {
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      // 1. Create order on server via official Razorpay create-order route
+      const orderRes = await fetch("/api/payments/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planCode: selectedPlanCode }),
+      });
+
+      if (!orderRes.ok) {
+        if (orderRes.status === 401) {
+          setShowAuthModal(true);
+          throw new Error("Please log in to complete purchase.");
+        }
+        const err = await orderRes.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to create order");
+      }
+
+      const orderData = await orderRes.json();
+
+      // Check if Razorpay keys are configured (or dev placeholder)
+      const isPlaceholderKey =
+        !orderData.keyId || orderData.keyId.includes("placeholder");
+
+      if (isPlaceholderKey && !process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
+        // Fallback for dev / unconfigured test environment
+        await verifyAndActivate(
+          orderData.orderId,
+          `pay_dev_${Date.now()}`,
+          "dev_signature"
+        );
+        setIsProcessing(false);
+        return;
+      }
+
+      // 2. Load official Razorpay Checkout SDK
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        throw new Error(
+          "Failed to load secure Razorpay gateway. Please check your internet connection."
+        );
+      }
+
+      // 3. Configure Razorpay Standard Checkout options
+      const options = {
+        key:
+          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+          orderData.key_id ||
+          orderData.keyId,
+        amount: orderData.amount || orderData.amountInPaise,
+        currency: orderData.currency || "INR",
+        name: "TMD — The Match Date",
+        description: `${orderData.plan?.name || currentSelectedPkg.title} Subscription`,
+        order_id: orderData.order_id || orderData.orderId,
+        prefill: {
+          name: profile?.name || "",
+          contact: user?.phone || "",
+          email: user?.email || "",
+        },
+        theme: {
+          color: "#FFC629", // Aura Gold accent
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessing(false);
+          },
+        },
+        handler: async function (response: any) {
+          try {
+            await verifyAndActivate(
+              response.razorpay_order_id,
+              response.razorpay_payment_id,
+              response.razorpay_signature
+            );
+          } catch (vErr: any) {
+            alert(vErr.message || "Payment verification failed.");
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", function (response: any) {
+        setIsProcessing(false);
+        alert(
+          `Payment failed: ${response.error?.description || "Transaction was not completed."}`
+        );
+      });
+      rzp.open();
+    } catch (err: any) {
+      alert(err.message || "Payment could not be completed.");
+      setIsProcessing(false);
     }
   };
 
@@ -493,20 +611,18 @@ export default function PlansPage() {
           ) : (
             <button
               type="button"
-              onClick={() => {
-                if (!user) {
-                  setShowAuthModal(true);
-                  return;
-                }
-                setShowPaymentInfoModal(true);
-              }}
+              onClick={handleExecutePayment}
               disabled={isProcessing}
               className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] hover:brightness-105 text-black font-black text-sm tracking-tight transition active:scale-[0.98] shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
-              <span>
-                {currentRank > 0 ? "Upgrade to " : "Continue - "}
-                {currentSelectedPkg.title} · ₹{currentSelectedPkg.totalPrice}.00
-              </span>
+              {isProcessing ? (
+                <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <span>
+                  {currentRank > 0 ? "Upgrade to " : "Continue - "}
+                  {currentSelectedPkg.title} · ₹{currentSelectedPkg.totalPrice}.00
+                </span>
+              )}
             </button>
           )}
         </div>
@@ -522,41 +638,9 @@ export default function PlansPage() {
             setShowAuthModal(false);
             await refreshUser();
             await refreshProfile();
-            setShowPaymentInfoModal(true);
+            handleExecutePayment();
           }}
           onCancel={() => setShowAuthModal(false)}
-        />
-      )}
-
-      {/* Astrotalk-style Payment Information Modal */}
-      {showPaymentInfoModal && (
-        <PaymentInformationModal
-          isOpen={showPaymentInfoModal}
-          onClose={() => setShowPaymentInfoModal(false)}
-          plan={{
-            code: selectedPlanCode,
-            name: currentSelectedPkg.title,
-            priceInRupees: currentSelectedPkg.totalPrice,
-            durationDays: selectedPlanCode === "PRO_499" ? 30 : selectedPlanCode === "TIER_49" ? 7 : 15,
-            isPro: selectedPlanCode === "PRO_499",
-          }}
-          userProfile={{
-            name: profile?.name || undefined,
-            state: profile?.state || "Maharashtra",
-            phone: user?.phone || undefined,
-          }}
-          onPaymentSuccess={async (planCode) => {
-            await refreshProfile();
-            await refreshUser();
-            setSuccessMessage(
-              `Success! You are now upgraded to ${currentSelectedPkg.title}. All VIP features are active! 🎉`
-            );
-            const plansRes = await fetch("/api/plans");
-            if (plansRes.ok) {
-              const data = await plansRes.json();
-              setSubscription(data.subscription || null);
-            }
-          }}
         />
       )}
       </div>
