@@ -1412,6 +1412,43 @@ export default function ProfileHubPage() {
                   </Link>
                 )}
               </div>
+
+              {/* Legal & Compliance Links (Paytm / Play Store Compliance) */}
+              <div className="pt-2 border-t border-zinc-800/80 space-y-1">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block px-1">
+                  Legal &amp; Support
+                </span>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <Link
+                    href="/terms"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Terms of Service</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
+                    href="/privacy"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Privacy Policy</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
+                    href="/refund"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Refund Policy</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Contact Us</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                </div>
+              </div>
             </div>
 
             <button

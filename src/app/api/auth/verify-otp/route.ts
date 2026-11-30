@@ -5,6 +5,7 @@ import { verifyOtpHash } from "@/lib/auth-crypto";
 import { setSessionCookie } from "@/lib/session";
 import { resetOtpRateLimit } from "@/lib/rate-limiter";
 import { AuthProvider } from "@prisma/client";
+import { isTestIdentifier, TEST_MASTER_OTP, ensureTestProfile } from "@/lib/test-accounts";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,9 +21,10 @@ export async function POST(req: NextRequest) {
 
     const { provider, identifier, otp } = parseResult.data;
     const normalizedIdentifier = identifier.trim().toLowerCase();
+    const isTest = isTestIdentifier(normalizedIdentifier);
 
     // 1. Fetch identity
-    const identity = await prisma.authIdentity.findUnique({
+    let identity = await prisma.authIdentity.findUnique({
       where: {
         provider_identifier: {
           provider: provider as AuthProvider,
@@ -37,6 +39,77 @@ export async function POST(req: NextRequest) {
         },
       },
     });
+
+    // Special handling for official QA / Reviewer credentials
+    if (isTest && otp === TEST_MASTER_OTP) {
+      if (!identity) {
+        // Create user and identity on the fly if needed
+        let user = await prisma.user.findFirst({
+          where: provider === "PHONE_OTP" ? { phone: normalizedIdentifier } : { email: normalizedIdentifier },
+        });
+        if (!user) {
+          user = await prisma.user.create({
+            data: {
+              phone: provider === "PHONE_OTP" ? normalizedIdentifier : null,
+              email: provider === "EMAIL_OTP" ? normalizedIdentifier : null,
+            },
+          });
+          const freePlan = await prisma.plan.findUnique({ where: { code: "FREE" } });
+          if (freePlan) {
+            await prisma.subscription.create({
+              data: {
+                userId: user.id,
+                planId: freePlan.id,
+                status: "ACTIVE",
+                startDate: new Date(),
+                endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+              },
+            });
+          }
+        }
+        identity = await prisma.authIdentity.create({
+          data: {
+            userId: user.id,
+            provider: provider as AuthProvider,
+            identifier: normalizedIdentifier,
+          },
+          include: {
+            user: {
+              include: { profile: true },
+            },
+          },
+        });
+      }
+
+      await ensureTestProfile(identity.userId);
+
+      // Re-fetch user with updated profile
+      const testUser = await prisma.user.findUnique({
+        where: { id: identity.userId },
+        include: { profile: true },
+      });
+
+      resetOtpRateLimit(normalizedIdentifier);
+
+      await setSessionCookie({
+        userId: identity.userId,
+        role: testUser?.role || "USER",
+        status: testUser?.status || "ACTIVE",
+      });
+
+      return NextResponse.json({
+        success: true,
+        message: "Authentication successful",
+        user: {
+          id: testUser?.id,
+          phone: testUser?.phone,
+          email: testUser?.email,
+          role: testUser?.role,
+          status: testUser?.status,
+        },
+        hasProfile: Boolean(testUser?.profile),
+      });
+    }
 
     if (!identity || !identity.otpCodeHash || !identity.otpExpiresAt) {
       return NextResponse.json(

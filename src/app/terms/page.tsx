@@ -107,6 +107,14 @@ export default function TermsPage() {
           <p>For questions or report submissions, contact: <a href="mailto:support@tmd.dizitio.com" className="text-[#FFC629] underline">support@tmd.dizitio.com</a></p>
           <p>The Match Date (TMD), Madhya Pradesh, India.</p>
         </section>
+
+        {/* Quick Compliance Navigation */}
+        <div className="pt-2 border-t border-white/5 flex flex-wrap gap-4 text-xs font-semibold text-zinc-400">
+          <Link href="/privacy" className="hover:text-amber-400 transition">Privacy Policy →</Link>
+          <Link href="/refund" className="hover:text-amber-400 transition">Refund &amp; Cancellation Policy →</Link>
+          <Link href="/contact" className="hover:text-amber-400 transition">Contact Us →</Link>
+          <Link href="/plan" className="hover:text-amber-400 transition">View Plans &amp; Pricing →</Link>
+        </div>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { generateNumericOtp, hashOtp } from "@/lib/auth-crypto";
 import { checkOtpRateLimit } from "@/lib/rate-limiter";
 import { config } from "@/lib/config";
 import { AuthProvider } from "@prisma/client";
+import { isTestIdentifier, TEST_MASTER_OTP, ensureTestProfile } from "@/lib/test-accounts";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,20 +21,25 @@ export async function POST(req: NextRequest) {
 
     const { provider, identifier } = parseResult.data;
     const normalizedIdentifier = identifier.trim().toLowerCase();
+    const isTest = isTestIdentifier(normalizedIdentifier);
 
-    // 1. Rate Limiting & Resend Throttling
-    const rateLimit = checkOtpRateLimit(normalizedIdentifier);
-    if (!rateLimit.allowed) {
-      return NextResponse.json(
-        { error: rateLimit.reason, retryAfterSeconds: rateLimit.retryAfterSeconds },
-        { status: 429 }
-      );
+    // 1. Rate Limiting & Resend Throttling (bypassed for official QA test credentials)
+    if (!isTest) {
+      const rateLimit = checkOtpRateLimit(normalizedIdentifier);
+      if (!rateLimit.allowed) {
+        return NextResponse.json(
+          { error: rateLimit.reason, retryAfterSeconds: rateLimit.retryAfterSeconds },
+          { status: 429 }
+        );
+      }
     }
 
-    // 2. Generate and hash OTP
-    const rawOtp = generateNumericOtp();
+    // 2. Generate and hash OTP (fixed master OTP 123456 for test reviewer accounts)
+    const rawOtp = isTest ? TEST_MASTER_OTP : generateNumericOtp();
     const otpHash = await hashOtp(rawOtp);
-    const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+    const otpExpiresAt = isTest
+      ? new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours for review stability
+      : new Date(Date.now() + 5 * 60 * 1000); // 5 minutes standard
 
     // 3. Find or create User placeholder for this identity
     const existingIdentity = await prisma.authIdentity.findUnique({
@@ -120,17 +126,22 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // In development or DEMO_MODE, return devOtp for immediate client testing
+    // For test reviewer accounts, ensure a completed approved profile exists
+    if (isTest && userId) {
+      await ensureTestProfile(userId);
+    }
+
+    // In development, DEMO_MODE, or for QA test accounts, return devOtp for immediate client testing
     const isDev = !config.app.isProduction || process.env.DEMO_MODE === "true";
-    if (isDev) {
-      console.log(`[DEMO/DEV] OTP for ${normalizedIdentifier}: ${rawOtp}`);
+    if (isDev || isTest) {
+      console.log(`[TEST/DEV] OTP for ${normalizedIdentifier}: ${rawOtp}`);
     }
 
     return NextResponse.json({
       success: true,
       message: `OTP sent successfully to ${identifier}`,
-      // Include devOtp in dev or demo mode
-      ...(isDev ? { devOtp: rawOtp } : {}),
+      // Include devOtp in dev, demo mode, or test accounts
+      ...((isDev || isTest) ? { devOtp: rawOtp } : {}),
     });
   } catch (error) {
     console.error("Error in /api/auth/send-otp:", error);
