@@ -1,7 +1,7 @@
 const https = require('https');
 
-const keyId = process.env.RAZORPAY_KEY_ID || "rzp_test_TsEClVNy3FvpRk";
-const keySecret = process.env.RAZORPAY_KEY_SECRET || "oAhgPAVr9iaY15jV15pY3c8s";
+const keyId = process.env.RAZORPAY_KEY_ID || "rzp_live_U6T6JmkDVbX0sQ";
+const keySecret = process.env.RAZORPAY_KEY_SECRET || "L8kWa61ljBBKroJzFWuXty6G";
 
 console.log("Testing Razorpay Key ID:", keyId);
 

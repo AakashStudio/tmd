@@ -239,7 +239,8 @@ export default function PlansPage() {
         key:
           process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
           orderData.key_id ||
-          orderData.keyId,
+          orderData.keyId ||
+          "rzp_live_U6T6JmkDVbX0sQ",
         amount: orderData.amount || orderData.amountInPaise,
         currency: orderData.currency || "INR",
         name: "TMD — The Match Date",
