@@ -1,7 +1,12 @@
 const https = require('https');
 
-const keyId = process.env.RAZORPAY_KEY_ID || "rzp_live_U6T6JmkDVbX0sQ";
-const keySecret = process.env.RAZORPAY_KEY_SECRET || "L8kWa61ljBBKroJzFWuXty6G";
+const keyId = process.env.RAZORPAY_KEY_ID;
+const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+if (!keyId || !keySecret) {
+  console.error("Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET environment variables first.");
+  process.exit(1);
+}
 
 console.log("Testing Razorpay Key ID:", keyId);
 

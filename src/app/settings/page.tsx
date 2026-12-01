@@ -31,6 +31,8 @@ import {
   Lock,
   MapPin,
   Compass,
+  Download,
+  Trash2,
 } from "lucide-react";
 
 const POPULAR_MOODS = [
@@ -1413,10 +1415,28 @@ export default function ProfileHubPage() {
                 )}
               </div>
 
-              {/* Legal & Compliance Links (Paytm / Play Store Compliance) */}
-              <div className="pt-2 border-t border-zinc-800/80 space-y-1">
+              {/* DPDP Data Rights: Download My Data */}
+              <a
+                href="/api/user/export"
+                download
+                className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-white transition"
+              >
+                <div className="flex items-center gap-3">
+                  <Download className="w-4 h-4 text-[#FFC629]" />
+                  <div>
+                    <span className="block">Download My Data (DPDP)</span>
+                    <span className="text-[10px] text-zinc-400 font-normal block">
+                      Export profile, matches, tickets &amp; payments
+                    </span>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-zinc-500" />
+              </a>
+
+              {/* Legal & Compliance Links (IT Rules / DPDP / Play Store Compliance) */}
+              <div className="pt-2 border-t border-zinc-800/80 space-y-1.5">
                 <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block px-1">
-                  Legal &amp; Support
+                  Legal, Safety &amp; Compliance
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <Link
@@ -1434,6 +1454,27 @@ export default function ProfileHubPage() {
                     <span className="text-zinc-500">→</span>
                   </Link>
                   <Link
+                    href="/child-safety"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Child Safety (CSAE)</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
+                    href="/community-guidelines"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Guidelines</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
+                    href="/safety"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Safety Tips</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
                     href="/refund"
                     className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
                   >
@@ -1441,24 +1482,41 @@ export default function ProfileHubPage() {
                     <span className="text-zinc-500">→</span>
                   </Link>
                   <Link
+                    href="/cookies"
+                    className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
+                  >
+                    <span>Cookie Policy</span>
+                    <span className="text-zinc-500">→</span>
+                  </Link>
+                  <Link
                     href="/contact"
                     className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition flex items-center justify-between"
                   >
-                    <span>Contact Us</span>
+                    <span>Grievance Desk</span>
                     <span className="text-zinc-500">→</span>
                   </Link>
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full mt-4 py-3 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 font-bold text-xs flex items-center justify-center gap-2 border border-red-500/20 transition"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Log Out</span>
-            </button>
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full py-3 rounded-xl bg-zinc-800 text-zinc-200 hover:bg-zinc-700 font-bold text-xs flex items-center justify-center gap-2 border border-zinc-700 transition cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Log Out</span>
+              </button>
+
+              <Link
+                href="/delete-account"
+                className="w-full py-3 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 font-bold text-xs flex items-center justify-center gap-2 border border-red-500/25 transition"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Delete Account Permanently</span>
+              </Link>
+            </div>
           </div>
         </div>
       )}

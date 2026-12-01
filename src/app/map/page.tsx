@@ -20,6 +20,7 @@ import {
   Layers,
   ExternalLink,
   Ticket,
+  Flag,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -147,6 +148,7 @@ export default function MapPage() {
   const [newCouplePassPrice, setNewCouplePassPrice] = useState<string>("499");
   const [showAdvancedPricing, setShowAdvancedPricing] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hostAgreementAccepted, setHostAgreementAccepted] = useState<boolean>(false);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
@@ -158,8 +160,15 @@ export default function MapPage() {
   const [requestModalEvent, setRequestModalEvent] = useState<EventItem | null>(null);
   const [requestLinkedinUrl, setRequestLinkedinUrl] = useState<string>("");
   const [requestNote, setRequestNote] = useState<string>("");
+  const [requestSafetyAccepted, setRequestSafetyAccepted] = useState<boolean>(false);
   const [isSubmittingRequest, setIsSubmittingRequest] = useState<boolean>(false);
   const [requestError, setRequestError] = useState<string | null>(null);
+
+  // Report Event Modal State
+  const [reportModalEvent, setReportModalEvent] = useState<EventItem | null>(null);
+  const [reportReason, setReportReason] = useState<string>("Unsafe Venue / Suspicious Host");
+  const [reportDetails, setReportDetails] = useState<string>("");
+  const [isSubmittingReport, setIsSubmittingReport] = useState<boolean>(false);
 
   // Organizer Manage Requests Modal State
   const [manageModalEvent, setManageModalEvent] = useState<EventItem | null>(null);
@@ -258,9 +267,39 @@ export default function MapPage() {
     }
   };
 
+  const handleReportEventSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportModalEvent) return;
+    setIsSubmittingReport(true);
+    try {
+      const res = await fetch("/api/safety/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reportedEventId: reportModalEvent.id,
+          reason: reportReason,
+          details: reportDetails.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to submit report");
+      alert("Event report submitted to TMD Safety Operations. Thank you!");
+      setReportModalEvent(null);
+      setReportDetails("");
+    } catch (err: any) {
+      alert(err.message || "Could not submit report.");
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  };
+
   const handleJoinRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requestModalEvent) return;
+    if (!requestSafetyAccepted) {
+      setRequestError("Please accept the Offline Meetup Safety & Liability Waiver before requesting to join.");
+      return;
+    }
 
     if (requestModalEvent.requireLinkedin && requestModalEvent.isLinkedinMandatory) {
       if (!requestLinkedinUrl.trim()) {
@@ -309,6 +348,10 @@ export default function MapPage() {
       alert("Please enter event name, venue name, date and short description.");
       return;
     }
+    if (!hostAgreementAccepted) {
+      alert("Please accept the Host Safety & Legal Responsibility Agreement before publishing.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -346,6 +389,7 @@ export default function MapPage() {
           fnbCoverIncluded: selectedTags.length > 0 ? selectedTags.join(" • ") : null,
           requireLinkedin: false,
           isLinkedinMandatory: false,
+          hostAgreementAccepted,
         }),
       });
 
@@ -640,6 +684,14 @@ export default function MapPage() {
                       </span>
                       <button
                         type="button"
+                        onClick={() => setReportModalEvent(selectedPinEvent)}
+                        title="Report Event or Host"
+                        className="p-1 rounded-full bg-black/60 text-zinc-300 hover:text-rose-400 ml-1"
+                      >
+                        <Flag className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setSelectedPinEvent(null)}
                         className="p-1 rounded-full bg-black/60 text-zinc-300 hover:text-white ml-1"
                       >
@@ -854,6 +906,19 @@ export default function MapPage() {
                       }`}>
                         {event.isPaid ? `From ₹${event.femalePassPrice || 199}` : "Free Entry"}
                       </span>
+                      {!event.isOrganizer && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReportModalEvent(event);
+                          }}
+                          title="Report Event"
+                          className="p-1.5 rounded-full bg-black/60 backdrop-blur-md text-zinc-300 hover:text-rose-400 border border-white/15 cursor-pointer"
+                        >
+                          <Flag className="w-3 h-3" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1146,9 +1211,35 @@ export default function MapPage() {
                 />
               </div>
 
+              {/* Attendee Offline Safety & Liability Waiver */}
+              <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#161620] border border-white/10 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={requestSafetyAccepted}
+                  onChange={(e) => {
+                    setRequestSafetyAccepted(e.target.checked);
+                    if (e.target.checked && requestError?.includes("Waiver")) {
+                      setRequestError(null);
+                    }
+                  }}
+                  className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"
+                />
+                <span className="text-[11px] text-zinc-400 leading-relaxed">
+                  I am <strong>18+</strong>, accept the{" "}
+                  <Link href="/safety" target="_blank" className="underline text-zinc-200">
+                    Offline Meetup Safety Tips
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/terms" target="_blank" className="underline text-zinc-200">
+                    Event Liability Waiver
+                  </Link>
+                  .
+                </span>
+              </label>
+
               <button
                 type="submit"
-                disabled={isSubmittingRequest}
+                disabled={isSubmittingRequest || !requestSafetyAccepted}
                 className="w-full py-3 rounded-xl font-extrabold text-xs text-black bg-gradient-to-r from-[#FFC629] to-[#F59E0B] hover:brightness-110 active:scale-95 transition shadow-lg shadow-[#FFC629]/25 disabled:opacity-50"
               >
                 {isSubmittingRequest ? "Sending Request..." : "Submit Request to Host 🚀"}
@@ -1555,10 +1646,31 @@ export default function MapPage() {
                 />
               </div>
 
+              {/* 7. Host Legal & Safety Responsibility Agreement */}
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#161620] border border-amber-500/25 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hostAgreementAccepted}
+                  onChange={(e) => setHostAgreementAccepted(e.target.checked)}
+                  className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"
+                />
+                <span className="text-[11px] text-zinc-300 leading-relaxed">
+                  I agree to the{" "}
+                  <Link href="/terms" target="_blank" className="underline text-[#FFC629] font-semibold">
+                    Host Liability &amp; Indemnity Terms
+                  </Link>{" "}
+                  and warrant that this event complies with local laws, venue permissions, 18+ age verification, and{" "}
+                  <Link href="/safety" target="_blank" className="underline text-[#FFC629] font-semibold">
+                    TMD Safety Standards
+                  </Link>
+                  .
+                </span>
+              </label>
+
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !hostAgreementAccepted}
                 className="w-full py-3 rounded-2xl font-black text-xs text-black bg-gradient-to-r from-[#FFC629] via-[#F59E0B] to-[#FFC629] hover:brightness-105 active:scale-95 transition shadow-lg shadow-[#FFC629]/25 disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {isSubmitting ? (
@@ -1569,6 +1681,68 @@ export default function MapPage() {
                     <span>Publish Event 🚀</span>
                   </>
                 )}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Report Event / Host Modal */}
+      {reportModalEvent && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
+          <div className="w-full max-w-sm rounded-3xl bg-[#111118] border border-rose-500/35 p-6 space-y-4 shadow-2xl relative text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-white flex items-center gap-2">
+                  <Flag className="w-4 h-4 text-rose-500" />
+                  <span>Report Event / Host</span>
+                </h3>
+                <p className="text-[11px] text-zinc-400 truncate max-w-[230px]">
+                  {reportModalEvent.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportModalEvent(null)}
+                className="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleReportEventSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="text-zinc-300 block mb-1 font-semibold">Reason</label>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#161620] border border-white/10 text-white text-xs focus:outline-none focus:border-rose-400"
+                >
+                  <option value="Unsafe Venue / Suspicious Host">Unsafe Venue / Suspicious Host</option>
+                  <option value="Fake Event or Ticket Scam">Fake Event or Ticket Scam</option>
+                  <option value="Underage / Minor Safety Concern (CSAE)">Underage / Minor Safety Concern (CSAE)</option>
+                  <option value="Harassment or Illegal Activity">Harassment or Illegal Activity</option>
+                  <option value="Misleading Pricing or Location">Misleading Pricing or Location</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-zinc-300 block mb-1 font-semibold">Details (Optional)</label>
+                <textarea
+                  rows={3}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Describe the safety concern..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#161620] border border-white/10 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-rose-400"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmittingReport}
+                className="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition disabled:opacity-50"
+              >
+                {isSubmittingReport ? "Submitting Report..." : "Submit Safety Report"}
               </button>
             </form>
           </div>

@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const isPaid = user.activeSubscription?.status === "ACTIVE" || user.role === "ADMIN";
 
     // Fetch incoming likes where recipient is current user and status is PENDING,
-    // excluding any user where an active connection / match already exists
+    // excluding any matched OR blocked users (safety block enforcement)
     const incomingLikes = await prisma.like.findMany({
       where: {
         toUserId: user.id,
@@ -25,6 +25,8 @@ export async function GET(req: NextRequest) {
             OR: [
               { matchesAsUser1: { some: { user2Id: user.id, status: "ACTIVE" } } },
               { matchesAsUser2: { some: { user1Id: user.id, status: "ACTIVE" } } },
+              { blocksInitiated: { some: { blockedUserId: user.id } } },
+              { blocksReceived: { some: { blockerId: user.id } } },
             ],
           },
         },

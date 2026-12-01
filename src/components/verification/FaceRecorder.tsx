@@ -213,6 +213,7 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
         : "jpg";
 
       const formData = new FormData();
+      formData.append("type", ext === "jpg" ? "image" : "video");
       formData.append("file", capturedBlob, `face_verification_${Date.now()}.${ext}`);
 
       const uploadRes = await fetch("/api/upload", {
@@ -240,7 +241,10 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
         throw new Error(verifyData.error || "Failed to submit face verification.");
       }
 
-      onSuccess(verifyData.message || "Face verified successfully! Verified badge activated.");
+      onSuccess(
+        verifyData.message ||
+          "Face scan submitted! Our moderation team will verify and activate your badge shortly."
+      );
     } catch (err: any) {
       console.error("Verification submit error:", err);
       const msg = err.message || "Failed to submit verification.";

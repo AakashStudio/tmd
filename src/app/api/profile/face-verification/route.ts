@@ -43,22 +43,13 @@ export async function POST(req: NextRequest) {
           selfieUrl: parseResult.data.selfieUrl,
           videoUrl: parseResult.data.videoUrl || null,
         }),
-        status: VerificationStatus.VERIFIED,
-      },
-    });
-
-    // Mark user as verified
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        isVerified: true,
-        verifiedAt: new Date(),
+        status: VerificationStatus.PENDING,
       },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Face verified successfully! Verified badge activated.",
+      message: "Face scan submitted! Under safety review — Verified badge activates upon approval.",
       request,
     });
   } catch (error) {

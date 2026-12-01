@@ -91,11 +91,14 @@ export const updateProfileSchema = z.object({
 });
 
 export const dobCorrectionRequestSchema = z.object({
-  requestedDob: z.coerce.date().refine((date) => {
-    return date < new Date();
-  }, {
-    message: "Requested date of birth cannot be in the future.",
-  }),
+  requestedDob: z.coerce
+    .date()
+    .refine((date) => date < new Date(), {
+      message: "Requested date of birth cannot be in the future.",
+    })
+    .refine((date) => calculateAge(date) >= 18, {
+      message: "You must remain at least 18 years of age on TMD.",
+    }),
   documentUrl: z.string().optional().nullable().or(z.literal("")),
   notes: z.string().max(300).optional(),
 });
@@ -146,6 +149,9 @@ export const createEventSchema = z.object({
   isLinkedinMandatory: z.boolean().default(false),
   organizerLinkedin: z.string().trim().url("Please enter a valid LinkedIn URL").optional().nullable().or(z.literal("")),
   attendanceMode: z.enum(["OPEN_JOIN", "REQUEST_APPROVAL"]).default("REQUEST_APPROVAL"),
+  hostAgreementAccepted: z.literal(true, {
+    message: "You must accept the Host Safety & Legal Responsibility Agreement before publishing an event.",
+  }),
 }).refine((data) => data.endDateTime > data.startDateTime, {
   message: "Event end time must be after the start time",
   path: ["endDateTime"],

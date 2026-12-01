@@ -222,18 +222,23 @@ export async function POST(
         .catch(() => {});
     }
 
-    // 2. Notify booking attendee
+    // 2. Notify booking attendee (status reflects paymentStatus verification state)
+    const isPaymentConfirmed = ticket.paymentStatus === "PAID";
     createNotification({
       userId: user.id,
       type: "SYSTEM",
-      title: "🎟️ Pass Confirmed!",
-      body: `Your ticket for "${event.title}" is confirmed! Show QR code at entry.`,
+      title: isPaymentConfirmed ? "🎟️ Pass Confirmed!" : "🎟️ Booking Submitted (Pending Verification)",
+      body: isPaymentConfirmed
+        ? `Your ticket for "${event.title}" is confirmed! Show QR code at entry.`
+        : `Your pass booking for "${event.title}" is received. QR activates after UPI UTR verification.`,
       linkUrl: "/map",
     }).catch(() => {});
 
     sendPushNotificationToUser(user.id, {
-      title: "🎟️ Pass Confirmed!",
-      body: `Your ticket for "${event.title}" is confirmed! Show QR code at entry.`,
+      title: isPaymentConfirmed ? "🎟️ Pass Confirmed!" : "🎟️ Booking Received",
+      body: isPaymentConfirmed
+        ? `Your ticket for "${event.title}" is confirmed! Show QR code at entry.`
+        : `Your booking for "${event.title}" is awaiting UPI UTR verification.`,
       url: "/map",
       tag: `ticket-${ticket.id}`,
     }).catch(() => {});
@@ -242,11 +247,17 @@ export async function POST(
     if (user.email) {
       sendEmail({
         to: user.email,
-        subject: `🎟️ Your TMD Pass for "${event.title}"!`,
+        subject: isPaymentConfirmed
+          ? `🎟️ Your TMD Pass for "${event.title}"!`
+          : `🎟️ Booking Received (Verification Pending) — "${event.title}"`,
         html: `
           <div style="font-family: sans-serif; background-color: #0c0c10; color: #fff; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,198,41,0.3);">
-            <h2 style="color: #FFC629; margin-top: 0;">You're Confirmed! 🎉</h2>
-            <p>Hi <strong>${attendeeName}</strong>, your ticket for <strong>"${event.title}"</strong> has been successfully booked.</p>
+            <h2 style="color: #FFC629; margin-top: 0;">${
+              isPaymentConfirmed ? "You're Confirmed! 🎉" : "Booking Received (Verification Pending) ⏳"
+            }</h2>
+            <p>Hi <strong>${attendeeName}</strong>, your pass request for <strong>"${event.title}"</strong> has been recorded (${
+              isPaymentConfirmed ? "Payment Confirmed" : "UPI UTR verification pending"
+            }).</p>
             <div style="background: #14141c; padding: 15px; border-radius: 8px; margin: 15px 0;">
               <p style="margin: 5px 0;"><strong>Ticket Code:</strong> <span style="color: #FFC629; font-size: 18px; font-weight: bold;">${ticket.ticketCode}</span></p>
               <p style="margin: 5px 0;"><strong>Pass Type:</strong> ${readablePassType} (${quantity} pass)</p>

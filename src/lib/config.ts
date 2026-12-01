@@ -9,8 +9,8 @@ const envSchema = z.object({
   VIEW_ONCE_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(60),
   VIEW_ONCE_UNOPENED_EXPIRY_HOURS: z.coerce.number().int().positive().default(72),
   MEDIA_STORAGE_PATH: z.string().default("./storage/private_media"),
-  RAZORPAY_KEY_ID: z.string().default("rzp_live_U6T6JmkDVbX0sQ"),
-  RAZORPAY_KEY_SECRET: z.string().default("L8kWa61ljBBKroJzFWuXty6G"),
+  RAZORPAY_KEY_ID: z.string().default("rzp_test_placeholder"),
+  RAZORPAY_KEY_SECRET: z.string().default("placeholder_secret"),
   RAZORPAY_WEBHOOK_SECRET: z.string().default("placeholder_webhook"),
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
@@ -43,8 +43,8 @@ export const config = {
     mediaPath: process.env.MEDIA_STORAGE_PATH || "./storage/private_media",
   },
   payments: {
-    razorpayKeyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_U6T6JmkDVbX0sQ",
-    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || "L8kWa61ljBBKroJzFWuXty6G",
+    razorpayKeyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_placeholder",
+    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || "placeholder_secret",
     razorpayWebhookSecret:
       process.env.RAZORPAY_WEBHOOK_SECRET || "placeholder_webhook",
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
@@ -27,6 +28,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
   const [name, setName] = useState("");
   const [dobString, setDobString] = useState("2000-01-01");
   const [is18PlusConfirmed, setIs18PlusConfirmed] = useState(false);
+  const [dpdpConsentAccepted, setDpdpConsentAccepted] = useState(false);
   const [gender, setGender] = useState("Male");
   const [interestedIn, setInterestedIn] = useState("Female");
   const [city, setCity] = useState("");
@@ -178,6 +180,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
         name: name.trim(),
         dob: new Date(dobString).toISOString(),
         is18PlusConfirmed,
+        dpdpConsentAccepted,
         gender,
         interestedIn,
         city: city.trim(),
@@ -478,7 +481,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             </div>
           )}
 
-          <div className="p-3 rounded-lg bg-[#0e0e12] border border-[#1e1e26] space-y-2 box-border">
+          <div className="p-3 rounded-lg bg-[#0e0e12] border border-[#1e1e26] space-y-2.5 box-border">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -490,6 +493,30 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                 I confirm that I am at least 18 years of age and that my provided date of birth is accurate.
               </span>
             </label>
+
+            <div className="pt-2 border-t border-white/5 space-y-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                DPDP Itemized Data Consent Notice
+              </p>
+              <p className="text-[10px] text-zinc-400 leading-relaxed">
+                TMD collects your <strong>phone/email</strong> (login), <strong>age/gender/preferences &amp; photos/voice</strong> (profile matchmaking), <strong>optional GPS</strong> (city/event discovery via geocoding), and <strong>optional face scan</strong> (verification badge). You can export or delete your data anytime via Account Settings or{" "}
+                <Link href="/delete-account" className="underline text-zinc-300" target="_blank">/delete-account</Link>.
+              </p>
+              <label className="flex items-start gap-2.5 cursor-pointer pt-0.5">
+                <input
+                  type="checkbox"
+                  checked={dpdpConsentAccepted}
+                  onChange={(e) => setDpdpConsentAccepted(e.target.checked)}
+                  className="mt-0.5 rounded border-[#383848] text-amber-500 focus:ring-amber-400"
+                />
+                <span className="text-xs text-[#9e9ea8] leading-tight">
+                  I give explicit consent to process my profile data as described and accept the{" "}
+                  <Link href="/terms" className="underline text-zinc-200" target="_blank">Terms</Link>,{" "}
+                  <Link href="/privacy" className="underline text-zinc-200" target="_blank">Privacy Policy</Link>, &amp;{" "}
+                  <Link href="/child-safety" className="underline text-zinc-200" target="_blank">Child Safety Policy</Link>.
+                </span>
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 w-full box-border">
@@ -527,7 +554,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           <Button
             variant="primary"
             className="w-full mt-4"
-            disabled={!name.trim() || isUnder18 || !is18PlusConfirmed}
+            disabled={!name.trim() || isUnder18 || !is18PlusConfirmed || !dpdpConsentAccepted}
             onClick={() => setStep(2)}
           >
             Continue

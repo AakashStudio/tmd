@@ -361,6 +361,22 @@ export default function AdminPage() {
                     </Badge>
                   </div>
 
+                  {v.requestType === "FACE_VERIFICATION" && (
+                    <div className="text-xs text-zinc-300 bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-800 space-y-1">
+                      <div className="font-semibold text-amber-400">Live Face Verification Submission</div>
+                      {(v.payload?.videoUrl || v.payload?.selfieUrl) && (
+                        <a
+                          href={v.payload.videoUrl || v.payload.selfieUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-rose-400 underline inline-block"
+                        >
+                          Inspect Captured Face Media →
+                        </a>
+                      )}
+                    </div>
+                  )}
+
                   {v.requestType === "DOB_CORRECTION" && (
                     <div className="text-xs text-zinc-300 bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-800">
                       <div>Current: Age {v.user.currentAge} (DOB: {new Date(v.user.currentDob).toLocaleDateString()})</div>

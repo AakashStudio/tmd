@@ -97,6 +97,52 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "File exceeds 15MB size limit" }, { status: 400 });
       }
 
+      // Handle face verification / short video upload (check BEFORE audio so video/webm isn't treated as audio)
+      const isVideo =
+        file.type.startsWith("video/") ||
+        formData.get("type") === "video" ||
+        file.name.startsWith("face_verification_");
+
+      if (isVideo) {
+        const bytes = await file.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+
+        if (buffer.length < 12) {
+          return NextResponse.json({ error: "Invalid video recording." }, { status: 400 });
+        }
+
+        // Magic bytes check for WebM (1A 45 DF A3) or MP4 (ftyp at offset 4)
+        const isWebM =
+          buffer[0] === 0x1a &&
+          buffer[1] === 0x45 &&
+          buffer[2] === 0xdf &&
+          buffer[3] === 0xa3;
+        const isMp4 = buffer.toString("ascii", 4, 8) === "ftyp";
+
+        if (!isWebM && !isMp4) {
+          return NextResponse.json(
+            { error: "Unsupported video format. Please record WebM or MP4 video." },
+            { status: 400 }
+          );
+        }
+
+        const videoDir = path.join(process.cwd(), "public", "uploads", "video");
+        if (!fs.existsSync(videoDir)) {
+          fs.mkdirSync(videoDir, { recursive: true });
+        }
+
+        const ext = isMp4 ? "mp4" : "webm";
+        const uniqueFilename = `face_${Date.now()}_${crypto.randomBytes(4).toString("hex")}.${ext}`;
+        const filePath = path.join(videoDir, uniqueFilename);
+        fs.writeFileSync(filePath, buffer);
+
+        return NextResponse.json({
+          success: true,
+          url: `/uploads/video/${uniqueFilename}`,
+          filename: uniqueFilename,
+        });
+      }
+
       // Handle audio / voice note upload
       const isAudio =
         file.type.startsWith("audio/") ||

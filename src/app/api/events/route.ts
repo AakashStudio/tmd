@@ -211,10 +211,12 @@ export async function POST(req: NextRequest) {
 
     const data = parseResult.data;
 
-    // Ensure Organizer record exists for user
+    // Ensure Organizer record exists and record explicit agreement acceptance timestamp
     await prisma.organizer.upsert({
       where: { userId: user.id },
-      update: {},
+      update: {
+        agreementAcceptedAt: new Date(),
+      },
       create: {
         userId: user.id,
         verificationStatus: "VERIFIED",

@@ -13,6 +13,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
   const [authMode, setAuthMode] = useState<"PHONE" | "EMAIL" | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   // Check URL query parameters for auth_error on mount
   useEffect(() => {
@@ -43,9 +44,22 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
   };
 
   const handleGoogleSignIn = () => {
+    if (!consentAccepted) {
+      setAuthError("Please tick the 18+ & Legal Consent box below before continuing.");
+      return;
+    }
     setIsGoogleLoading(true);
     setAuthError(null);
     window.location.href = "/api/auth/google";
+  };
+
+  const handlePhoneSignInClick = () => {
+    if (!consentAccepted) {
+      setAuthError("Please tick the 18+ & Legal Consent box below before continuing.");
+      return;
+    }
+    setAuthError(null);
+    setAuthMode("PHONE");
   };
 
   return (
@@ -170,7 +184,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
           {/* Phone Number Button */}
           <button
             type="button"
-            onClick={() => setAuthMode("PHONE")}
+            onClick={handlePhoneSignInClick}
             className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] hover:brightness-105 text-black text-[13px] font-black tracking-wide transition-all shadow-lg shadow-amber-500/25 active:scale-[0.98] whitespace-nowrap"
           >
             {/* Phone Icon */}
@@ -180,19 +194,51 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
             <span className="whitespace-nowrap">Continue with Phone Number</span>
           </button>
 
-          {/* Terms Disclaimer */}
-          <div className="text-center pt-2">
-            <p className="text-[11px] text-zinc-500 leading-relaxed">
-              By continuing, you agree to TMD&apos;s{" "}
-              <Link href="/terms" className="underline hover:text-amber-300 transition">
+          {/* Explicit Affirmative 18+ & Legal Consent Checkbox (DPDP & IT Rules) */}
+          <label className="flex items-start gap-2.5 pt-2 px-1 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => {
+                setConsentAccepted(e.target.checked);
+                if (e.target.checked && authError?.includes("Legal Consent")) {
+                  setAuthError(null);
+                }
+              }}
+              className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"
+            />
+            <span className="text-[11px] text-zinc-400 leading-relaxed">
+              I confirm I am <strong>18+</strong> and agree to TMD&apos;s{" "}
+              <Link href="/terms" className="underline text-zinc-200 hover:text-amber-300 transition">
                 Terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="underline hover:text-amber-300 transition">
+              </Link>
+              ,{" "}
+              <Link href="/privacy" className="underline text-zinc-200 hover:text-amber-300 transition">
                 Privacy Policy
               </Link>
+              ,{" "}
+              <Link href="/child-safety" className="underline text-zinc-200 hover:text-amber-300 transition">
+                Child Safety
+              </Link>{" "}
+              &amp;{" "}
+              <Link href="/community-guidelines" className="underline text-zinc-200 hover:text-amber-300 transition">
+                Guidelines
+              </Link>
               .
-            </p>
+            </span>
+          </label>
+
+          {/* Public Footer Compliance Links */}
+          <div className="text-center pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-zinc-500">
+            <Link href="/safety" className="hover:text-amber-300 transition">Safety Tips</Link>
+            <span>•</span>
+            <Link href="/refund" className="hover:text-amber-300 transition">Refund Policy</Link>
+            <span>•</span>
+            <Link href="/cookies" className="hover:text-amber-300 transition">Cookies</Link>
+            <span>•</span>
+            <Link href="/delete-account" className="hover:text-amber-300 transition">Delete Account</Link>
+            <span>•</span>
+            <Link href="/contact" className="hover:text-amber-300 transition">Grievance &amp; Contact</Link>
           </div>
         </div>
       </div>

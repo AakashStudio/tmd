@@ -130,23 +130,17 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Direct UPI / AstroTalk flow support
-    if (!isSignatureValid) {
-      const isDirectFlow =
-        isDirectUpi ||
-        paymentMethod === "phonepe" ||
-        paymentMethod === "gpay" ||
-        paymentMethod === "paytm" ||
-        paymentMethod === "cred" ||
-        paymentMethod === "upi_qr" ||
-        !config.app.isProduction ||
-        (keyId && keyId.startsWith("rzp_test_"));
-
-      if (isDirectFlow) {
-        isSignatureValid = true;
-        paymentId = paymentId || utr || `upi_${Date.now()}`;
-        signature = signature || `UPI_CONFIRMED_${Date.now()}`;
-      }
+    // Strict fallback ONLY in local non-production dev when Razorpay keys are placeholders
+    if (
+      !isSignatureValid &&
+      !config.app.isProduction &&
+      process.env.NODE_ENV !== "production" &&
+      (!keyId || keyId.includes("placeholder")) &&
+      (signature === "dev_signature" || signature === "mock_signature" || signature === "test_signature")
+    ) {
+      isSignatureValid = true;
+      paymentId = paymentId || `pay_dev_${Date.now()}`;
+      signature = signature || "dev_signature";
     }
 
     if (!isSignatureValid) {

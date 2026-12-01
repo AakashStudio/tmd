@@ -9,6 +9,9 @@ const onboardProfileSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(50),
   dob: z.coerce.date(),
   is18PlusConfirmed: z.boolean(),
+  dpdpConsentAccepted: z.literal(true, {
+    message: "Explicit consent to our Privacy Policy & Terms is required under Indian DPDP Rules.",
+  }),
   gender: z.string().trim().min(1, "Gender is required"),
   interestedIn: z.string().trim().min(1, "Interested in is required"),
   city: z.string().trim().min(1, "City is required").max(100),

@@ -235,12 +235,17 @@ export default function PlansPage() {
       }
 
       // 3. Configure Razorpay Standard Checkout options
+      const checkoutKey =
+        orderData.key_id ||
+        orderData.keyId ||
+        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+      if (!checkoutKey || checkoutKey.includes("placeholder")) {
+        throw new Error("Payment gateway key is not configured on this server.");
+      }
+
       const options = {
-        key:
-          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-          orderData.key_id ||
-          orderData.keyId ||
-          "rzp_live_U6T6JmkDVbX0sQ",
+        key: checkoutKey,
         amount: orderData.amount || orderData.amountInPaise,
         currency: orderData.currency || "INR",
         name: "TMD — The Match Date",
@@ -596,8 +601,19 @@ export default function PlansPage() {
         <div className="fixed bottom-16 inset-x-0 z-40 bg-gradient-to-t from-black via-[#0d0d12]/95 to-[#0d0d12]/90 backdrop-blur-md max-w-md mx-auto px-5 pt-2 pb-2.5 border-t border-zinc-900/80 space-y-2">
           {/* Fine Print Legal Text */}
           <p className="text-[10px] text-zinc-400 leading-tight">
-            One-time payment for {selectedPlanCode === "PRO_499" ? "30" : selectedPlanCode === "TIER_49" ? "7" : "15"} days. No hidden charges or auto-renewals. By tapping Continue, you agree to our{" "}
-            <span className="underline font-semibold text-zinc-300 cursor-pointer">Terms</span>.
+            One-time payment for {selectedPlanCode === "PRO_499" ? "30" : selectedPlanCode === "TIER_49" ? "7" : "15"} days (incl. applicable taxes; Origin: India). No hidden auto-renewals. Agree to our{" "}
+            <Link href="/terms" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+              Terms
+            </Link>
+            ,{" "}
+            <Link href="/privacy" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+              Privacy
+            </Link>{" "}
+            &amp;{" "}
+            <Link href="/refund" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+              Refund Policy
+            </Link>
+            .
           </p>
 
           {/* Continue / Upgrade / Active Button */}

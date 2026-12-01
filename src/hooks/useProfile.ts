@@ -72,6 +72,7 @@ export function useProfile() {
     name: string;
     dob: string;
     is18PlusConfirmed: boolean;
+    dpdpConsentAccepted?: boolean;
     gender: string;
     interestedIn: string;
     city: string;

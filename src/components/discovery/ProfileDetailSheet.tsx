@@ -315,7 +315,12 @@ export function ProfileDetailSheet({
               <span>About me</span>
             </div>
             {!isOwnProfile && (
-              <button type="button" className="text-zinc-500 hover:text-zinc-300">
+              <button
+                type="button"
+                onClick={handleReport}
+                title="Report or flag content"
+                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+              >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}
@@ -348,7 +353,12 @@ export function ProfileDetailSheet({
               <span>Essentials</span>
             </div>
             {!isOwnProfile && (
-              <button type="button" className="text-zinc-500 hover:text-zinc-300">
+              <button
+                type="button"
+                onClick={handleReport}
+                title="Report or flag content"
+                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+              >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}
@@ -438,7 +448,12 @@ export function ProfileDetailSheet({
               <span>{promptQ}</span>
             </div>
             {!isOwnProfile && (
-              <button type="button" className="text-zinc-500 hover:text-zinc-300">
+              <button
+                type="button"
+                onClick={handleReport}
+                title="Report or flag content"
+                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+              >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}

@@ -77,10 +77,11 @@ export const EventTicketBookingModal: React.FC<EventTicketBookingModalProps> = (
   const [confirmedTicket, setConfirmedTicket] = useState<any | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // AstroTalk-style Direct UPI Overlay
+  // Direct Merchant UPI Payment Overlay
   const [showUpiModal, setShowUpiModal] = useState<boolean>(false);
   const [utrNumber, setUtrNumber] = useState<string>("");
   const [copiedVpa, setCopiedVpa] = useState<boolean>(false);
+  const [safetyWaiverAccepted, setSafetyWaiverAccepted] = useState<boolean>(false);
 
   const MERCHANT_VPA = process.env.NEXT_PUBLIC_MERCHANT_UPI_ID || "8817958002@ybl";
   const MERCHANT_NAME = "The Match Date";
@@ -147,6 +148,11 @@ export const EventTicketBookingModal: React.FC<EventTicketBookingModalProps> = (
 
   // 1. Trigger UPI App Intent & Open Confirmation Modal
   const handleProceedToPayment = () => {
+    if (!safetyWaiverAccepted) {
+      setErrorMessage("Please accept the Offline Meetup Safety & Liability Waiver before booking.");
+      return;
+    }
+    setErrorMessage(null);
     const txnRef = `tmd_tkt_${Date.now()}`;
     const txnNote = `TMD Pass: ${event.title.slice(0, 25)}`;
     const baseUpiParams = `pa=${encodeURIComponent(MERCHANT_VPA)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${totalPayable}&cu=INR&tn=${encodeURIComponent(txnNote)}&tr=${encodeURIComponent(txnRef)}`;
@@ -549,6 +555,36 @@ export const EventTicketBookingModal: React.FC<EventTicketBookingModalProps> = (
                   <span>{errorMessage}</span>
                 </div>
               )}
+
+              {/* Offline Event Safety & Liability Waiver */}
+              <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#121217] border border-zinc-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={safetyWaiverAccepted}
+                  onChange={(e) => {
+                    setSafetyWaiverAccepted(e.target.checked);
+                    if (e.target.checked && errorMessage?.includes("Waiver")) {
+                      setErrorMessage(null);
+                    }
+                  }}
+                  className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"
+                />
+                <span className="text-[11px] text-zinc-400 leading-relaxed">
+                  I am <strong>18+</strong>, agree to uphold TMD&apos;s offline{" "}
+                  <a href="/safety" target="_blank" className="underline text-zinc-200">
+                    Safety Guidelines
+                  </a>
+                  , and accept the{" "}
+                  <a href="/terms" target="_blank" className="underline text-zinc-200">
+                    Terms &amp; Event Liability Waiver
+                  </a>{" "}
+                  (including{" "}
+                  <a href="/refund" target="_blank" className="underline text-zinc-200">
+                    Refund Policy
+                  </a>
+                  ).
+                </span>
+              </label>
             </>
           )}
         </div>
@@ -559,7 +595,7 @@ export const EventTicketBookingModal: React.FC<EventTicketBookingModalProps> = (
             <button
               type="button"
               onClick={handleProceedToPayment}
-              disabled={isProcessing || event.seatsLeft <= 0}
+              disabled={isProcessing || event.seatsLeft <= 0 || !safetyWaiverAccepted}
               className="w-full py-3.5 rounded-2xl bg-[#F5D020] hover:bg-[#F2C70E] active:scale-[0.99] text-black font-black text-sm tracking-tight transition shadow-lg shadow-yellow-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isProcessing ? (
@@ -576,7 +612,7 @@ export const EventTicketBookingModal: React.FC<EventTicketBookingModalProps> = (
           </div>
         )}
 
-        {/* AstroTalk-Style Direct UPI Payment Overlay */}
+        {/* Direct Merchant UPI Payment Overlay */}
         {showUpiModal && (
           <div className="absolute inset-0 z-30 bg-[#0c0c10] flex flex-col p-5 overflow-y-auto animate-in slide-in-from-bottom duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
