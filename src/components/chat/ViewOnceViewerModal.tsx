@@ -36,23 +36,23 @@ export function ViewOnceViewerModal({
     <div className="fixed inset-0 z-50 bg-black flex flex-col justify-between p-4 animate-in fade-in duration-200 select-none">
       {/* Top Bar with Timer */}
       <div className="w-full max-w-sm mx-auto space-y-2">
-        <div className="flex items-center justify-between text-white text-xs px-1">
-          <span className="flex items-center gap-1.5 font-bold text-amber-400">
+        <div className="flex items-center justify-between text-[#F5F4F2] text-xs px-1">
+          <span className="flex items-center gap-1.5 font-semibold text-[#FFC629]">
             ⏳ View Once Photo • {timeLeft}s remaining
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1 rounded-full bg-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold"
+            className="px-3 py-1 rounded-lg bg-[#22201d] border border-[#35322d] text-[#C9C6C1] hover:text-[#F5F4F2] text-xs font-semibold"
           >
             Close ✕
           </button>
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+        <div className="w-full h-1.5 bg-[#22201d] rounded-sm overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-1000 ease-linear"
+            className="h-full bg-[#FFC629] transition-all duration-1000 ease-linear"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -64,14 +64,14 @@ export function ViewOnceViewerModal({
         <img
           src={streamUrl}
           alt="View Once Media"
-          className="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl pointer-events-none"
+          className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-xl pointer-events-none border border-[#2e2c28]"
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
 
       {/* Bottom Warning Bar */}
       <div className="w-full max-w-sm mx-auto text-center py-2">
-        <p className="text-[11px] text-zinc-400 tracking-wide">
+        <p className="text-[11px] text-[#959088] tracking-wide">
           🔒 Secure View Once: This photo disappears permanently after viewing.
         </p>
       </div>

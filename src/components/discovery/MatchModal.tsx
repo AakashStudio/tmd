@@ -22,29 +22,25 @@ export function MatchModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="w-full max-w-sm rounded-lg bg-zinc-950 border border-rose-500/50 p-5 text-center shadow-2xl space-y-5 relative overflow-hidden">
-        {/* Glow effects */}
-        <div className="absolute -top-20 -left-20 w-44 h-44 bg-rose-600/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -right-20 w-44 h-44 bg-pink-600/20 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
+      <div className="w-full max-w-sm rounded-xl bg-[#191816] border border-[#2e2c28] p-6 text-center shadow-2xl space-y-5 relative overflow-hidden">
         {/* Header */}
         <div className="space-y-1">
-          <p className="text-xs uppercase tracking-widest font-extrabold text-rose-400">
+          <p className="text-[11px] uppercase tracking-widest font-semibold text-[#FFC629]">
             Congratulations
           </p>
-          <h2 className="text-3xl font-black italic tracking-wider bg-gradient-to-r from-rose-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">
-            IT&apos;S A MATCH!
+          <h2 className="text-2xl font-bold tracking-tight text-[#F5F4F2]">
+            It&apos;s a Match!
           </h2>
-          <p className="text-xs text-zinc-400">
-            You and <span className="text-white font-semibold">{match.matchedUser.name}</span> liked each other
+          <p className="text-xs text-[#959088]">
+            You and <span className="text-[#F5F4F2] font-semibold">{match.matchedUser.name}</span> liked each other
           </p>
         </div>
 
         {/* Avatars */}
         <div className="relative flex items-center justify-center py-2">
           {/* User Photo */}
-          <div className="w-20 h-20 rounded-full border-4 border-rose-500/80 overflow-hidden shadow-xl -mr-3 z-10 bg-zinc-800">
+          <div className="w-20 h-20 rounded-full border-2 border-[#FFC629] overflow-hidden shadow-md -mr-3 z-10 bg-[#22201d]">
             <img
               src={currentUserPhotoUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"}
               alt="You"
@@ -80,14 +76,14 @@ export function MatchModal({
           <button
             type="button"
             onClick={handleSendMessage}
-            className="w-full py-3 px-4 rounded-lg font-bold text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:opacity-95 active:scale-[0.98] transition shadow-lg shadow-rose-600/30 text-xs"
+            className="w-full py-3 px-4 rounded-lg font-bold text-[#121110] bg-[#FFC629] hover:bg-[#F3B916] active:scale-[0.99] transition shadow-sm text-xs"
           >
             Send Message 💬
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 px-4 rounded-lg font-semibold text-zinc-400 hover:text-white bg-zinc-900/80 hover:bg-zinc-800 transition text-xs"
+            className="w-full py-2.5 px-4 rounded-lg font-semibold text-[#C9C6C1] hover:text-[#F5F4F2] bg-[#22201d] hover:bg-[#2b2824] border border-[#322f2b] transition text-xs"
           >
             Keep Swiping
           </button>

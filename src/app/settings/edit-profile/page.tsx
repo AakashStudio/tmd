@@ -189,10 +189,10 @@ export default function EditProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#08080b] flex items-center justify-center text-white">
+      <div className="min-h-screen bg-[#121110] flex items-center justify-center text-[#F5F4F2]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-2 border-[#FFC629] border-t-transparent animate-spin" />
-          <p className="text-xs text-zinc-400 font-medium">Loading profile editor...</p>
+          <p className="text-xs text-[#A8A39B] font-medium">Loading profile editor...</p>
         </div>
       </div>
     );
@@ -206,41 +206,41 @@ export default function EditProfilePage() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#08080b] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
-      <div className="w-full max-w-md bg-[#0c0c10] text-white rounded-3xl border border-white/[0.08] shadow-2xl p-5 sm:p-6 pb-24 relative box-border overflow-hidden">
+    <div className="min-h-screen bg-[#121110] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
+      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl p-5 sm:p-6 pb-24 relative box-border overflow-hidden">
         {/* Top Header with Back Button */}
-        <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-800/80">
+        <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#2e2c28]">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => router.back()}
-              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition active:scale-95 shadow-sm"
+              className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/50 flex items-center justify-center text-[#FFC629] transition active:scale-95 shadow-sm"
             >
-              <ArrowLeft className="w-4 h-4 text-amber-400" />
+              <ArrowLeft className="w-4 h-4 text-[#FFC629]" />
             </button>
             <div>
-              <h1 className="text-base font-extrabold text-white tracking-tight flex items-center gap-2">
+              <h1 className="text-base font-bold text-[#F5F4F2] tracking-tight flex items-center gap-2">
                 <span>Edit Profile</span>
                 <Sparkles className="w-3.5 h-3.5 text-[#FFC629]" />
               </h1>
-              <p className="text-[11px] text-zinc-400">Manage your bio, location & details</p>
+              <p className="text-[11px] text-[#A8A39B]">Manage your bio, location & details</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#FFC629] text-[10px] font-black uppercase tracking-wider">
-            Aura Gold
+          <span className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-[#FFC629] text-[10px] font-bold uppercase tracking-wider">
+            Redwood Gold
           </span>
         </div>
 
         {/* Feedback Alerts */}
         {error && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-medium flex items-center gap-2.5 animate-in fade-in">
+          <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-medium flex items-center gap-2.5 animate-in fade-in">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="mb-5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 font-medium flex items-center gap-2.5 animate-in fade-in">
+          <div className="mb-5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 font-medium flex items-center gap-2.5 animate-in fade-in">
             <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
             <span>{success}</span>
           </div>
@@ -248,13 +248,13 @@ export default function EditProfilePage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 1. Full Name */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-2">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider">
                 Full Name
               </label>
               {!canEditName && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#FFC629] text-[10px] font-bold flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[#FFC629] text-[10px] font-semibold flex items-center gap-1">
                   <Lock className="w-2.5 h-2.5" /> Locked (PRO only)
                 </span>
               )}
@@ -265,9 +265,9 @@ export default function EditProfilePage() {
               onChange={(e) => setName(e.target.value)}
               disabled={!canEditName}
               placeholder="Your full name"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-[#FFC629] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:outline-none focus:border-[#FFC629] disabled:opacity-60 disabled:cursor-not-allowed"
             />
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-[#959088]">
               {!canEditName
                 ? "Name change is exclusive to the ₹99 VIP PRO plan."
                 : "PRO plan allows custom name editing."}
@@ -275,23 +275,23 @@ export default function EditProfilePage() {
           </div>
 
           {/* 2. Date of Birth & Age (Source of Truth) */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-2">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Date of Birth & Age</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[#FFC629] text-[10px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[#FFC629] text-[10px] font-bold">
                 Source of Truth
               </span>
             </div>
-            <p className="text-sm font-extrabold text-white">
+            <p className="text-sm font-bold text-[#F5F4F2]">
               {profile?.dob ? new Date(profile.dob).toLocaleDateString() : "—"}{" "}
-              <span className="text-xs font-normal text-zinc-400">({profile?.age} years old)</span>
+              <span className="text-xs font-normal text-[#A8A39B]">({profile?.age} years old)</span>
             </p>
-            <p className="text-[11px] text-zinc-500 leading-relaxed">
+            <p className="text-[11px] text-[#959088] leading-relaxed">
               Age and DOB cannot be directly changed. ₹99 PRO users can{" "}
-              <Link href="/settings/verification#dob" className="text-[#FFC629] hover:underline font-bold">
+              <Link href="/settings/verification#dob" className="text-[#FFC629] hover:underline font-semibold">
                 correct your DOB
               </Link>{" "}
               with administrative verification.
@@ -299,26 +299,26 @@ export default function EditProfilePage() {
           </div>
 
           {/* 2.5 Gender & Interested In Preferences */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-3">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Gender & Matching Preference</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#FFC629] text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[#FFC629] text-[10px] font-semibold">
                 Discovery Filter
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-zinc-400 block mb-1">
+                <label className="text-[11px] font-semibold text-[#A8A39B] block mb-1">
                   My Gender
                 </label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-[#FFC629] cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs focus:outline-none focus:border-[#FFC629] cursor-pointer"
                 >
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
@@ -328,13 +328,13 @@ export default function EditProfilePage() {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-zinc-400 block mb-1">
+                <label className="text-[11px] font-semibold text-[#A8A39B] block mb-1">
                   Interested In
                 </label>
                 <select
                   value={interestedIn}
                   onChange={(e) => setInterestedIn(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-[#FFC629] cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs focus:outline-none focus:border-[#FFC629] cursor-pointer"
                 >
                   <option value="Female">Girls / Women</option>
                   <option value="Male">Boys / Men</option>
@@ -342,15 +342,15 @@ export default function EditProfilePage() {
                 </select>
               </div>
             </div>
-            <p className="text-[10px] text-zinc-500">
+            <p className="text-[10px] text-[#959088]">
               Your feed will only show profiles that match your selected preferences.
             </p>
           </div>
 
           {/* 3. Location (Country -> State -> City Dropdown) */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-2.5">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Current Location</span>
               </label>
@@ -359,12 +359,12 @@ export default function EditProfilePage() {
                   type="button"
                   onClick={handleDetectGps}
                   disabled={!entitlements?.canSelectCity || isDetectingGps}
-                  className="text-[11px] font-bold text-[#FFC629] flex items-center gap-1 hover:underline disabled:opacity-40"
+                  className="text-[11px] font-semibold text-[#FFC629] flex items-center gap-1 hover:underline disabled:opacity-40"
                 >
                   <MapPin className="w-3 h-3 text-[#FFC629]" />
                   <span>{isDetectingGps ? "Detecting..." : "Detect GPS"}</span>
                 </button>
-                <span className="text-[10px] text-zinc-400 font-bold bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">
+                <span className="text-[10px] text-[#C9C6C1] font-semibold bg-[#191816] px-2 py-0.5 rounded-md border border-[#35322d]">
                   {remainingChanges === Infinity ? "Unlimited (PRO)" : `${remainingChanges}/3 left`}
                 </span>
               </div>
@@ -374,17 +374,17 @@ export default function EditProfilePage() {
               type="button"
               onClick={() => entitlements?.canSelectCity && setIsLocationModalOpen(true)}
               disabled={!entitlements?.canSelectCity}
-              className="w-full p-3.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-[#FFC629] text-left text-sm transition flex items-center justify-between group active:scale-[0.99] disabled:opacity-50"
+              className="w-full p-3.5 rounded-lg bg-[#141311] border border-[#35322d] hover:border-[#FFC629] text-left text-sm transition flex items-center justify-between group active:scale-[0.99] disabled:opacity-50"
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base">📍</span>
-                <span className="text-white font-bold truncate">
+                <span className="text-[#F5F4F2] font-semibold truncate">
                   {city
                     ? `${city}${stateName ? `, ${stateName}` : ""}${countryName ? `, ${countryName}` : ""}`
                     : "Select Country, State, City..."}
                 </span>
               </div>
-              <span className="text-xs font-bold text-amber-400 group-hover:underline shrink-0">
+              <span className="text-xs font-semibold text-[#FFC629] group-hover:underline shrink-0">
                 Change Dropdown ▾
               </span>
             </button>
@@ -394,7 +394,7 @@ export default function EditProfilePage() {
                 Free location changes exhausted (3/3). Upgrade to TMD Plus or PRO for unlimited changes.
               </p>
             ) : remainingChanges !== Infinity ? (
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[11px] text-[#959088]">
                 You have {remainingChanges} free lifetime location change{remainingChanges === 1 ? "" : "s"} remaining.
               </p>
             ) : null}
@@ -426,8 +426,8 @@ export default function EditProfilePage() {
 
           {/* 4. Profession & Height */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-1.5">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
+            <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-1.5">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1">
                 <Briefcase className="w-3 h-3 text-[#FFC629]" />
                 <span>Work / Job</span>
               </label>
@@ -436,12 +436,12 @@ export default function EditProfilePage() {
                 value={profession}
                 onChange={(e) => setProfession(e.target.value)}
                 placeholder="e.g. Architect"
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs font-semibold focus:outline-none focus:border-[#FFC629]"
+                className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs font-semibold focus:outline-none focus:border-[#FFC629]"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-1.5">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
+            <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-1.5">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1">
                 <Ruler className="w-3 h-3 text-[#FFC629]" />
                 <span>Height (cm)</span>
               </label>
@@ -450,14 +450,14 @@ export default function EditProfilePage() {
                 value={height}
                 onChange={(e) => setHeight(e.target.value)}
                 placeholder="175"
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs font-semibold focus:outline-none focus:border-[#FFC629]"
+                className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs font-semibold focus:outline-none focus:border-[#FFC629]"
               />
             </div>
           </div>
 
           {/* 5. Education */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-1.5">
-            <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-1.5">
+            <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
               <GraduationCap className="w-3.5 h-3.5 text-[#FFC629]" />
               <span>Education</span>
             </label>
@@ -465,43 +465,43 @@ export default function EditProfilePage() {
               <select
                 value={education}
                 onChange={(e) => setEducation(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-sm font-semibold focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
+                className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm font-medium focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
               >
-                <option value="" disabled className="bg-zinc-900 text-zinc-500">
+                <option value="" disabled className="bg-[#191816] text-[#959088]">
                   Select education level
                 </option>
-                <option value="Bachelors / Graduate" className="bg-zinc-900 text-white">
+                <option value="Bachelors / Graduate" className="bg-[#191816] text-[#F5F4F2]">
                   Bachelors / Graduate
                 </option>
-                <option value="Masters / Post Graduate" className="bg-zinc-900 text-white">
+                <option value="Masters / Post Graduate" className="bg-[#191816] text-[#F5F4F2]">
                   Masters / Post Graduate
                 </option>
-                <option value="12+ / High School" className="bg-zinc-900 text-white">
+                <option value="12+ / High School" className="bg-[#191816] text-[#F5F4F2]">
                   12+ / High School
                 </option>
-                <option value="Diploma" className="bg-zinc-900 text-white">
+                <option value="Diploma" className="bg-[#191816] text-[#F5F4F2]">
                   Diploma
                 </option>
-                <option value="Doctorate / Ph.D." className="bg-zinc-900 text-white">
+                <option value="Doctorate / Ph.D." className="bg-[#191816] text-[#F5F4F2]">
                   Doctorate / Ph.D.
                 </option>
-                <option value="Professional (CA, MBBS, LLB, etc.)" className="bg-zinc-900 text-white">
+                <option value="Professional (CA, MBBS, LLB, etc.)" className="bg-[#191816] text-[#F5F4F2]">
                   Professional (CA, MBBS, LLB, etc.)
                 </option>
-                <option value="Trade / Vocational" className="bg-zinc-900 text-white">
+                <option value="Trade / Vocational" className="bg-[#191816] text-[#F5F4F2]">
                   Trade / Vocational
                 </option>
-                <option value="Other" className="bg-zinc-900 text-white">
+                <option value="Other" className="bg-[#191816] text-[#F5F4F2]">
                   Other
                 </option>
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* 6. Relationship Intention */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-1.5">
-            <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-1.5">
+            <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
               <Heart className="w-3.5 h-3.5 text-[#FFC629]" />
               <span>Relationship Intention</span>
             </label>
@@ -509,25 +509,25 @@ export default function EditProfilePage() {
               <select
                 value={relationshipIntention}
                 onChange={(e) => setRelationshipIntention(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-sm font-semibold focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
+                className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm font-medium focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
               >
-                <option value="LONG_TERM" className="bg-zinc-900 text-white">Long-term relationship</option>
-                <option value="SHORT_TERM_CASUAL" className="bg-zinc-900 text-white">Short-term / casual</option>
-                <option value="FRIENDSHIP" className="bg-zinc-900 text-white">New friends</option>
-                <option value="NOT_SURE_YET" className="bg-zinc-900 text-white">Not sure yet</option>
+                <option value="LONG_TERM" className="bg-[#191816] text-[#F5F4F2]">Long-term relationship</option>
+                <option value="SHORT_TERM_CASUAL" className="bg-[#191816] text-[#F5F4F2]">Short-term / casual</option>
+                <option value="FRIENDSHIP" className="bg-[#191816] text-[#F5F4F2]">New friends</option>
+                <option value="NOT_SURE_YET" className="bg-[#191816] text-[#F5F4F2]">Not sure yet</option>
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* 7. Bio */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-1.5">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Bio / About Yourself</span>
               </label>
-              <span className="text-[10px] text-zinc-500 font-mono">
+              <span className="text-[10px] text-[#959088] font-mono">
                 {bio.length}/500
               </span>
             </div>
@@ -536,14 +536,14 @@ export default function EditProfilePage() {
               value={bio}
               onChange={(e) => setBio(e.target.value.slice(0, 500))}
               placeholder="Describe yourself, what makes you smile, your favorite weekend activities..."
-              className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-sm focus:outline-none focus:border-[#FFC629] resize-none leading-relaxed"
+              className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:outline-none focus:border-[#FFC629] resize-none leading-relaxed"
             />
           </div>
 
           {/* 8. Voice Note Bio */}
-          <div className="p-4 rounded-2xl bg-[#14141a] border border-zinc-800/90 space-y-3">
+          <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-extrabold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-[11px] font-bold text-[#A8A39B] uppercase tracking-wider flex items-center gap-1.5">
                 <Mic className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Voice Note Bio</span>
               </label>
@@ -552,7 +552,7 @@ export default function EditProfilePage() {
                 <button
                   type="button"
                   onClick={() => setIsVoiceModalOpen(true)}
-                  className="py-1 px-3 rounded-full bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-amber-400 text-xs font-bold transition active:scale-95 flex items-center gap-1 cursor-pointer"
+                  className="py-1 px-3 rounded-lg bg-[#2a2723] border border-[#3a3630] hover:border-[#FFC629] text-[#FFC629] text-xs font-semibold transition active:scale-95 flex items-center gap-1 cursor-pointer"
                 >
                   <Edit2 className="w-3 h-3" />
                   <span>Replace</span>
@@ -561,7 +561,7 @@ export default function EditProfilePage() {
                 <button
                   type="button"
                   onClick={() => setIsVoiceModalOpen(true)}
-                  className="py-1 px-3.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#FFC629] text-black text-xs font-black transition active:scale-95 shadow-sm cursor-pointer"
+                  className="py-1 px-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] text-xs font-bold transition active:scale-95 shadow-sm cursor-pointer"
                 >
                   + Record
                 </button>
@@ -577,14 +577,14 @@ export default function EditProfilePage() {
             ) : (
               <div
                 onClick={() => setIsVoiceModalOpen(true)}
-                className="p-3.5 rounded-xl bg-zinc-900/60 border border-dashed border-zinc-700 hover:border-amber-400/60 transition cursor-pointer flex items-center gap-3 group"
+                className="p-3.5 rounded-lg bg-[#191816] border border-dashed border-[#3a3630] hover:border-[#FFC629]/60 transition cursor-pointer flex items-center gap-3 group"
               >
-                <div className="w-9 h-9 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <div className="w-9 h-9 rounded-lg bg-amber-400/15 text-[#FFC629] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                   <Mic className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white group-hover:text-amber-400 transition">Record 30s Audio Intro</p>
-                  <p className="text-[11px] text-zinc-400">Matches can listen to your voice when swiping</p>
+                  <p className="text-xs font-bold text-[#F5F4F2] group-hover:text-[#FFC629] transition">Record 30s Audio Intro</p>
+                  <p className="text-[11px] text-[#A8A39B]">Matches can listen to your voice when swiping</p>
                 </div>
               </div>
             )}
@@ -595,11 +595,11 @@ export default function EditProfilePage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-black text-sm tracking-wide shadow-xl shadow-amber-500/25 transition hover:brightness-105 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-sm tracking-wide shadow-sm transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-black" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#121110]" />
                   <span>Saving Changes...</span>
                 </>
               ) : (
@@ -611,23 +611,23 @@ export default function EditProfilePage() {
 
         {/* ================= VOICE NOTE MODAL ================= */}
         {isVoiceModalOpen && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-            <div className="w-full max-w-sm bg-[#121217] border border-zinc-800 rounded-3xl p-5 text-white flex flex-col shadow-2xl relative overflow-hidden">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+            <div className="w-full max-w-sm bg-[#191816] border border-[#2e2c28] rounded-2xl p-5 text-[#F5F4F2] flex flex-col shadow-2xl relative overflow-hidden">
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
+              <div className="flex items-center justify-between border-b border-[#2e2c28] pb-3 mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-amber-400/15 text-[#FFC629] flex items-center justify-center">
                     <Mic className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-white">Voice Note Bio</h3>
-                    <p className="text-[11px] text-zinc-400">Audio profile intro</p>
+                    <h3 className="font-bold text-sm text-[#F5F4F2]">Voice Note Bio</h3>
+                    <p className="text-[11px] text-[#A8A39B]">Audio profile intro</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsVoiceModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center"
+                  className="w-8 h-8 rounded-lg bg-[#22201d] border border-[#35322d] text-[#A8A39B] hover:text-[#F5F4F2] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>

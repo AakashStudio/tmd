@@ -173,20 +173,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 overflow-x-hidden overflow-y-auto box-border">
-      <div className="w-full max-w-md bg-[#0c0c10] text-white flex flex-col justify-between rounded-3xl border border-white/[0.08] shadow-2xl p-5 sm:p-6 overflow-hidden relative box-border animate-in fade-in duration-200">
+      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] flex flex-col justify-between rounded-2xl border border-[#2e2c28] shadow-2xl p-5 sm:p-6 overflow-hidden relative box-border animate-in fade-in duration-200">
         {/* Top Header Navigation */}
         <div className="flex items-center justify-between pb-3">
           <button
             type="button"
             onClick={step === "VERIFY_OTP" ? () => { setStep("REQUEST_OTP"); setError(null); } : onCancel}
-            className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition active:scale-95 shadow-sm"
+            className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/60 flex items-center justify-center text-[#FFC629] transition active:scale-95"
             aria-label="Back"
           >
-            <ChevronLeft className="w-4 h-4 text-amber-400" />
+            <ChevronLeft className="w-4 h-4 text-[#FFC629]" />
           </button>
 
-          {/* TMD Tiny Brand Pill */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/10 text-[11px] font-bold text-zinc-400">
+          {/* TMD Brand Chip */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#22201d] border border-[#322f2b] text-[11px] font-semibold text-[#C9C6C1]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FFC629]" />
             <span>TMD SECURE</span>
           </div>
@@ -197,24 +197,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {step === "REQUEST_OTP" ? (
             /* ================= STEP 1: PHONE NUMBER INPUT ================= */
             <div className="space-y-5">
-              {/* Catchy, distinctive TMD Heading */}
+              {/* Redwood Heading */}
               <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-[28px] font-black text-white tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-[26px] font-bold text-[#F5F4F2] tracking-tight leading-tight">
                   What&apos;s your number?
                 </h1>
-                <p className="text-xs text-zinc-400 font-medium leading-relaxed">
+                <p className="text-xs text-[#959088] font-normal leading-relaxed">
                   We&apos;ll send a 6-digit code to verify your account &amp; keep TMD safe for real dates.
                 </p>
               </div>
 
-              {/* Premium Underlined Phone Input with IN Country Pill */}
+              {/* Redwood Underlined Phone Input with IN Country Chip */}
               <div className="pt-2">
-                <div className="flex items-center gap-3 pb-2.5 border-b-2 border-zinc-700 focus-within:border-[#FFC629] transition-colors">
-                  {/* Country Code Pill */}
-                  <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-200 select-none shrink-0 shadow-sm">
+                <div className="flex items-center gap-3 pb-2.5 border-b border-[#3a3731] focus-within:border-[#FFC629] transition-colors">
+                  {/* Country Code Chip */}
+                  <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22201d] border border-[#322f2b] text-xs font-semibold text-[#F5F4F2] select-none shrink-0">
                     <span>🇮🇳 IN</span>
-                    <span className="text-white font-extrabold">+91</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+                    <span className="text-[#F5F4F2] font-bold">+91</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#959088]" />
                   </div>
 
                   {/* Number Input */}
@@ -258,12 +258,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-5">
               {/* Heading */}
               <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-[28px] font-black text-white tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-[26px] font-bold text-[#F5F4F2] tracking-tight leading-tight">
                   Enter your code
                 </h1>
-                <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
+                <div className="flex items-center gap-2 text-xs text-[#959088] font-normal">
                   <span>
-                    Sent to <strong className="text-white font-bold">+91 {formatDisplayPhone(cleanDigits)}</strong>
+                    Sent to <strong className="text-[#F5F4F2] font-semibold">+91 {formatDisplayPhone(cleanDigits)}</strong>
                   </span>
                   <span>•</span>
                   <button
@@ -273,14 +273,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setOtp(["", "", "", "", "", ""]);
                       setError(null);
                     }}
-                    className="text-amber-400 hover:text-amber-300 font-bold underline underline-offset-2 transition"
+                    className="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition"
                   >
                     Edit number
                   </button>
                 </div>
               </div>
 
-              {/* 6 Individual Digit Boxes */}
+              {/* 6 Individual Digit Boxes (Redwood 8px) */}
               <div className="pt-2">
                 <div className="grid grid-cols-6 gap-2 w-full">
                   {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -297,10 +297,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onKeyDown={(e) => handleOtpKeyDown(e, index)}
                       onPaste={handleOtpPaste}
                       disabled={isLoading}
-                      className={`w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-black rounded-xl border transition-all ${
+                      className={`w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-bold rounded-lg border transition-all ${
                         otp[index]
-                          ? "border-[#FFC629] bg-amber-400/10 text-white shadow-[0_0_15px_rgba(255,198,41,0.35)]"
-                          : "border-zinc-800 bg-zinc-900/90 text-white focus:border-[#FFC629] focus:bg-zinc-900"
+                          ? "border-[#FFC629] bg-[#FFC629]/10 text-[#F5F4F2]"
+                          : "border-[#322f2b] bg-[#141311] text-[#F5F4F2] focus:border-[#FFC629] focus:bg-[#191816]"
                       } outline-none`}
                     />
                   ))}
@@ -344,10 +344,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={() => handleSendOtp()}
               disabled={!isPhoneValid || isLoading}
-              className={`w-full py-3.5 px-6 rounded-full font-black text-sm tracking-wide transition-all shadow-xl active:scale-[0.98] ${
+              className={`w-full py-3.5 px-6 rounded-lg font-bold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
                 isPhoneValid && !isLoading
-                  ? "bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold shadow-amber-500/35 hover:brightness-105 cursor-pointer"
-                  : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                  ? "bg-[#FFC629] text-[#121110] hover:bg-[#F3B916] cursor-pointer"
+                  : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
               }`}
             >
               {isLoading ? "Sending code..." : "Next"}
@@ -357,10 +357,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={handleVerifyOtp}
               disabled={!isOtpValid || isLoading}
-              className={`w-full py-3.5 px-6 rounded-full font-black text-sm tracking-wide transition-all shadow-xl active:scale-[0.98] ${
+              className={`w-full py-3.5 px-6 rounded-lg font-bold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
                 isOtpValid && !isLoading
-                  ? "bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold shadow-amber-500/35 hover:brightness-105 cursor-pointer"
-                  : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                  ? "bg-[#FFC629] text-[#121110] hover:bg-[#F3B916] cursor-pointer"
+                  : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
               }`}
             >
               {isLoading ? "Verifying..." : "Verify & Continue"}

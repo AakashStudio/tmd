@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { prisma } from "./db";
 import { verifySessionToken, createSessionToken, SessionPayload } from "./auth-crypto";
@@ -92,7 +92,11 @@ export async function getSessionToken(req?: NextRequest): Promise<string | null>
   try {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get(config.auth.cookieName);
-    return sessionCookie?.value ?? null;
+    if (sessionCookie?.value) return sessionCookie.value;
+    const headerStore = headers();
+    const authHeader = headerStore.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) return authHeader.substring(7);
+    return null;
   } catch {
     return null;
   }

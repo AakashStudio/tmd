@@ -1,0 +1,304 @@
+import fs from "fs";
+import path from "path";
+import QRCode from "qrcode";
+import pino from "pino";
+import { config } from "./config";
+
+export type WhatsAppConnectionStatus =
+  | "DISCONNECTED"
+  | "CONNECTING"
+  | "QR_READY"
+  | "CONNECTED";
+
+export interface WhatsAppStateSnapshot {
+  status: WhatsAppConnectionStatus;
+  qrDataUrl: string | null;
+  phoneNumber: string | null;
+  lastError: string | null;
+  hasSavedSession: boolean;
+}
+
+interface WhatsAppGlobalState {
+  status: WhatsAppConnectionStatus;
+  qrDataUrl: string | null;
+  phoneNumber: string | null;
+  lastError: string | null;
+  socket: any | null;
+  connectingPromise: Promise<void> | null;
+  reconnectTimer: NodeJS.Timeout | null;
+}
+
+const globalForWa = globalThis as unknown as {
+  __tmdWhatsAppState?: WhatsAppGlobalState;
+};
+
+function getAuthDir(): string {
+  if (process.env.WHATSAPP_AUTH_PATH) {
+    return process.env.WHATSAPP_AUTH_PATH;
+  }
+  const baseStorage = path.dirname(path.resolve(process.cwd(), config.storage.mediaPath));
+  return path.join(baseStorage, "whatsapp_auth");
+}
+
+function getState(): WhatsAppGlobalState {
+  if (!globalForWa.__tmdWhatsAppState) {
+    globalForWa.__tmdWhatsAppState = {
+      status: "DISCONNECTED",
+      qrDataUrl: null,
+      phoneNumber: null,
+      lastError: null,
+      socket: null,
+      connectingPromise: null,
+      reconnectTimer: null,
+    };
+  }
+  return globalForWa.__tmdWhatsAppState;
+}
+
+function hasSavedCreds(): boolean {
+  try {
+    return fs.existsSync(path.join(getAuthDir(), "creds.json"));
+  } catch {
+    return false;
+  }
+}
+
+export function getWhatsAppStatus(): WhatsAppStateSnapshot {
+  const s = getState();
+  return {
+    status: s.status,
+    qrDataUrl: s.qrDataUrl,
+    phoneNumber: s.phoneNumber,
+    lastError: s.lastError,
+    hasSavedSession: hasSavedCreds(),
+  };
+}
+
+export function formatPhoneToWhatsAppJid(rawPhone: string): string | null {
+  let digits = rawPhone.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) {
+    digits = `91${digits.slice(1)}`;
+  } else if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    digits = `91${digits}`;
+  }
+  if (digits.length < 8 || digits.length > 15) {
+    return null;
+  }
+  return `${digits}@s.whatsapp.net`;
+}
+
+export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
+  const state = getState();
+  if (state.status === "CONNECTED" && state.socket) {
+    return getWhatsAppStatus();
+  }
+  if (state.connectingPromise) {
+    await state.connectingPromise;
+    return getWhatsAppStatus();
+  }
+
+  state.connectingPromise = (async () => {
+    try {
+      if (state.reconnectTimer) {
+        clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = null;
+      }
+
+      const authDir = getAuthDir();
+      if (!fs.existsSync(authDir)) {
+        fs.mkdirSync(authDir, { recursive: true });
+      }
+
+      state.status = "CONNECTING";
+      state.lastError = null;
+
+      const baileys = await import("@whiskeysockets/baileys");
+      const makeWASocket = baileys.default;
+      const { useMultiFileAuthState, DisconnectReason, Browsers, fetchLatestBaileysVersion } = baileys;
+
+      const { version } = await fetchLatestBaileysVersion();
+      const { state: authState, saveCreds } = await useMultiFileAuthState(authDir);
+
+      if (state.socket) {
+        try {
+          state.socket.ws?.close();
+        } catch {}
+        state.socket = null;
+      }
+
+      const sock = makeWASocket({
+        version,
+        auth: authState,
+        logger: pino({ level: "silent" }) as any,
+        printQRInTerminal: false,
+        browser: Browsers.ubuntu("Chrome"),
+        connectTimeoutMs: 60000,
+        defaultQueryTimeoutMs: 60000,
+        keepAliveIntervalMs: 30000,
+      });
+
+      state.socket = sock;
+
+      sock.ev.on("creds.update", saveCreds);
+
+      sock.ev.on("connection.update", async (update: any) => {
+        const { connection, lastDisconnect, qr } = update;
+
+        if (qr) {
+          try {
+            state.qrDataUrl = await QRCode.toDataURL(qr, { width: 320, margin: 2 });
+            state.status = "QR_READY";
+          } catch (err: any) {
+            state.lastError = err?.message || "Failed to generate QR image";
+          }
+        }
+
+        if (connection === "open") {
+          state.status = "CONNECTED";
+          state.qrDataUrl = null;
+          state.lastError = null;
+          const rawId: string | undefined = sock.user?.id;
+          state.phoneNumber = rawId ? `+${rawId.split(":")[0].split("@")[0]}` : "Connected";
+        } else if (connection === "close") {
+          const statusCode = lastDisconnect?.error?.output?.statusCode;
+          const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+
+          try {
+            sock.ws?.close();
+          } catch {}
+
+          if (state.socket === sock) {
+            state.socket = null;
+          }
+
+          if (isLoggedOut) {
+            state.status = "DISCONNECTED";
+            state.qrDataUrl = null;
+            state.phoneNumber = null;
+            state.lastError = "WhatsApp session logged out. Scan QR again.";
+            if (fs.existsSync(authDir)) {
+              fs.rmSync(authDir, { recursive: true, force: true });
+            }
+          } else {
+            state.status = "CONNECTING";
+            state.lastError = `Reconnecting (code ${statusCode || "network"})...`;
+            state.reconnectTimer = setTimeout(() => {
+              connectWhatsApp().catch(() => null);
+            }, 3000);
+          }
+        }
+      });
+    } catch (err: any) {
+      state.status = "DISCONNECTED";
+      state.lastError = err?.message || "Failed to initialize WhatsApp client";
+    } finally {
+      state.connectingPromise = null;
+    }
+  })();
+
+  await state.connectingPromise;
+  return getWhatsAppStatus();
+}
+
+export async function disconnectWhatsApp(): Promise<WhatsAppStateSnapshot> {
+  const state = getState();
+  if (state.reconnectTimer) {
+    clearTimeout(state.reconnectTimer);
+    state.reconnectTimer = null;
+  }
+
+  if (state.socket) {
+    try {
+      await state.socket.logout();
+    } catch {}
+    try {
+      state.socket.ws?.close();
+    } catch {}
+    state.socket = null;
+  }
+
+  const authDir = getAuthDir();
+  if (fs.existsSync(authDir)) {
+    fs.rmSync(authDir, { recursive: true, force: true });
+  }
+
+  state.status = "DISCONNECTED";
+  state.qrDataUrl = null;
+  state.phoneNumber = null;
+  state.lastError = null;
+  return getWhatsAppStatus();
+}
+
+export async function ensureWhatsAppAutoStart(): Promise<void> {
+  const state = getState();
+  if (state.status === "DISCONNECTED" && !state.connectingPromise && hasSavedCreds()) {
+    await connectWhatsApp();
+  }
+}
+
+async function waitForConnectedIfConnecting(maxWaitMs = 8000): Promise<void> {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const s = getState();
+    if (s.status === "CONNECTED" && s.socket) return;
+    if (s.status === "DISCONNECTED" || s.status === "QR_READY") return;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
+export async function sendWhatsAppOtp(
+  phone: string,
+  otp: string
+): Promise<{ ok: boolean; reason?: "NOT_CONNECTED" | "INVALID_NUMBER" | "NOT_ON_WHATSAPP" | "SEND_FAILED"; message?: string }> {
+  await ensureWhatsAppAutoStart();
+  if (getState().status === "CONNECTING" && hasSavedCreds()) {
+    await waitForConnectedIfConnecting(8000);
+  }
+  const state = getState();
+
+  if (state.status !== "CONNECTED" || !state.socket) {
+    return {
+      ok: false,
+      reason: "NOT_CONNECTED",
+      message: "WhatsApp OTP sender is not connected yet.",
+    };
+  }
+
+  const jid = formatPhoneToWhatsAppJid(phone);
+  if (!jid) {
+    return {
+      ok: false,
+      reason: "INVALID_NUMBER",
+      message: "Invalid mobile number format.",
+    };
+  }
+
+  try {
+    const waLookup = await state.socket.onWhatsApp(jid);
+    const check = Array.isArray(waLookup) ? waLookup[0] : waLookup?.[0];
+    if (!check?.exists) {
+      return {
+        ok: false,
+        reason: "NOT_ON_WHATSAPP",
+        message: "This number is not registered on WhatsApp.",
+      };
+    }
+
+    const targetJid = check.jid || jid;
+    const text =
+      `🔐 *TMD — The Match Date*\n\n` +
+      `Your login verification code is: *${otp}*\n\n` +
+      `Valid for 5 minutes. Never share this OTP with anyone.`;
+
+    await state.socket.sendMessage(targetJid, { text });
+    return { ok: true };
+  } catch (err: any) {
+    console.error("WhatsApp OTP send error:", err?.message || err);
+    return {
+      ok: false,
+      reason: "SEND_FAILED",
+      message: err?.message || "Failed to send WhatsApp message.",
+    };
+  }
+}

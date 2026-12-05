@@ -13,6 +13,8 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
   const [authMode, setAuthMode] = useState<"PHONE" | "EMAIL" | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authErrorType, setAuthErrorType] = useState<"CONSENT" | "OAUTH" | null>(null);
+  const [pendingConsentAction, setPendingConsentAction] = useState<"GOOGLE" | "PHONE" | null>(null);
   const [consentAccepted, setConsentAccepted] = useState(false);
 
   // Check URL query parameters for auth_error on mount
@@ -21,6 +23,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
       const params = new URLSearchParams(window.location.search);
       const errorParam = params.get("auth_error");
       if (errorParam) {
+        setAuthErrorType("OAUTH");
         if (errorParam === "google_not_configured") {
           setAuthError(
             "Google Login credentials (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET) need to be configured on the server. Please sign in instantly with Phone Number."
@@ -36,6 +39,8 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
 
   const dismissError = () => {
     setAuthError(null);
+    setAuthErrorType(null);
+    setPendingConsentAction(null);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.delete("auth_error");
@@ -45,25 +50,45 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
 
   const handleGoogleSignIn = () => {
     if (!consentAccepted) {
-      setAuthError("Please tick the 18+ & Legal Consent box below before continuing.");
+      setAuthErrorType("CONSENT");
+      setPendingConsentAction("GOOGLE");
+      setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing with Google.");
       return;
     }
     setIsGoogleLoading(true);
     setAuthError(null);
-    window.location.href = "/api/auth/google";
+    setAuthErrorType(null);
+    window.location.replace("/api/auth/google");
   };
 
   const handlePhoneSignInClick = () => {
     if (!consentAccepted) {
-      setAuthError("Please tick the 18+ & Legal Consent box below before continuing.");
+      setAuthErrorType("CONSENT");
+      setPendingConsentAction("PHONE");
+      setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing with Phone.");
       return;
     }
     setAuthError(null);
+    setAuthErrorType(null);
     setAuthMode("PHONE");
   };
 
+  const handleConfirmConsentAndContinue = () => {
+    const action = pendingConsentAction;
+    setConsentAccepted(true);
+    setAuthError(null);
+    setAuthErrorType(null);
+    setPendingConsentAction(null);
+    if (action === "PHONE") {
+      setAuthMode("PHONE");
+    } else {
+      setIsGoogleLoading(true);
+      window.location.replace("/api/auth/google");
+    }
+  };
+
   return (
-    <div className="w-full max-w-md bg-[#0c0c10] text-white rounded-3xl border border-white/[0.08] shadow-2xl relative box-border overflow-hidden flex flex-col justify-between select-none">
+    <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl relative box-border overflow-hidden flex flex-col justify-between select-none">
       {/* Top Background Artwork Header */}
       <div className="relative w-full h-[380px] sm:h-[400px] flex flex-col items-center justify-between pt-6 pb-4 overflow-hidden">
         {/* Cinematic TMD Date Hero Artwork */}
@@ -78,11 +103,11 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
 
         {/* Smooth dark gradients for seamless blend into dark UI */}
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0c0c10] via-[#0c0c10]/90 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#191816] via-[#191816]/90 to-transparent pointer-events-none" />
 
         {/* Top App Branding: Official TMD Logo */}
-        <div className="relative z-10 flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 shadow-2xl">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F59E0B] to-[#FFC629] flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.5)]">
+        <div className="relative z-10 flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#191816]/85 backdrop-blur-md border border-[#35322d] shadow-md">
+          <div className="w-8 h-8 rounded-lg bg-[#FFC629] flex items-center justify-center shadow-sm">
             <svg
               className="w-4 h-4 text-black fill-current"
               viewBox="0 0 24 24"
@@ -91,10 +116,10 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
             </svg>
           </div>
           <div className="flex flex-col text-left">
-            <span className="text-base font-black tracking-wider text-white leading-tight">
+            <span className="text-base font-bold tracking-wide text-[#F5F4F2] leading-tight">
               TMD
             </span>
-            <span className="text-[8px] font-black tracking-[0.22em] text-amber-300 uppercase leading-none">
+            <span className="text-[9px] font-semibold tracking-[0.18em] text-[#FFC629] uppercase leading-none">
               The Match Date
             </span>
           </div>
@@ -120,26 +145,45 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
               </button>
             </div>
             <p className="leading-relaxed text-zinc-300 text-[11px]">{authError}</p>
-            <button
-              type="button"
-              onClick={() => {
-                dismissError();
-                setAuthMode("PHONE");
-              }}
-              className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4"
-            >
-              Continue with Phone Number
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            {authErrorType === "CONSENT" ? (
+              <button
+                type="button"
+                onClick={handleConfirmConsentAndContinue}
+                className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+              >
+                {pendingConsentAction === "PHONE"
+                  ? "I confirm 18+ & Continue with Phone"
+                  : "I confirm 18+ & Continue with Google"}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  dismissError();
+                  if (consentAccepted) {
+                    setAuthMode("PHONE");
+                  } else {
+                    setAuthErrorType("CONSENT");
+                    setPendingConsentAction("PHONE");
+                    setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing with Phone.");
+                  }
+                }}
+                className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+              >
+                Continue with Phone Number
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         )}
 
         {/* Hero Slogan */}
         <div className="text-center mb-1 space-y-1">
-          <h1 className="text-[25px] font-black text-white tracking-tight leading-tight">
+          <h1 className="text-[24px] font-bold text-[#F5F4F2] tracking-[-0.02em] leading-tight">
             Real Dates. Real Chemistry.
           </h1>
-          <p className="text-xs text-zinc-400 font-medium">
+          <p className="text-xs text-[#A8A39B] font-normal">
             Discover verified singles & real-world dating events
           </p>
         </div>
@@ -151,7 +195,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
             type="button"
             disabled={isGoogleLoading}
             onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-full bg-[#2a2a32] hover:bg-[#34343e] text-white text-[13px] font-bold tracking-wide transition-all shadow-md active:scale-[0.98] disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-lg bg-[#252320] hover:bg-[#2f2c28] border border-[#3a3630] text-[#F5F4F2] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] disabled:opacity-60"
           >
             {isGoogleLoading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
@@ -185,7 +229,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
           <button
             type="button"
             onClick={handlePhoneSignInClick}
-            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] hover:brightness-105 text-black text-[13px] font-black tracking-wide transition-all shadow-lg shadow-amber-500/25 active:scale-[0.98] whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-lg bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] text-sm font-bold tracking-normal transition-all shadow-sm active:scale-[0.99] whitespace-nowrap"
           >
             {/* Phone Icon */}
             <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
@@ -195,14 +239,22 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
           </button>
 
           {/* Explicit Affirmative 18+ & Legal Consent Checkbox (DPDP & IT Rules) */}
-          <label className="flex items-start gap-2.5 pt-2 px-1 cursor-pointer select-none">
+          <label
+            className={`flex items-start gap-2.5 pt-2 px-2 py-2 rounded-xl cursor-pointer select-none transition ${
+              authErrorType === "CONSENT"
+                ? "bg-amber-500/10 border border-amber-400/60"
+                : ""
+            }`}
+          >
             <input
               type="checkbox"
               checked={consentAccepted}
               onChange={(e) => {
                 setConsentAccepted(e.target.checked);
-                if (e.target.checked && authError?.includes("Legal Consent")) {
+                if (e.target.checked && authErrorType === "CONSENT") {
                   setAuthError(null);
+                  setAuthErrorType(null);
+                  setPendingConsentAction(null);
                 }
               }}
               className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"

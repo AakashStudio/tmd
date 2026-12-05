@@ -172,24 +172,24 @@ export function ProfileDetailSheet({
   const anthemCover = candidate.anthemCoverUrl || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200";
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-black text-white animate-in fade-in slide-in-from-bottom-6 duration-200">
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#121110] text-[#F5F4F2] animate-in fade-in slide-in-from-bottom-6 duration-200">
       {/* Action Notification Toast */}
       {actionNotice && (
-        <div className="fixed top-5 inset-x-4 z-[120] max-w-sm mx-auto p-3.5 rounded-xl bg-zinc-900 border border-zinc-700 text-center text-xs font-semibold text-rose-300 shadow-2xl animate-in fade-in">
+        <div className="fixed top-5 inset-x-4 z-[120] max-w-sm mx-auto p-3.5 rounded-lg bg-[#191816] border border-[#322f2b] text-center text-xs font-semibold text-rose-300 shadow-xl animate-in fade-in">
           {actionNotice}
         </div>
       )}
 
       {/* Top Floating App Bar */}
-      <div className="sticky top-0 inset-x-0 z-40 bg-black/85 backdrop-blur-md px-5 py-3.5 flex items-center justify-between border-b border-zinc-900">
+      <div className="sticky top-0 inset-x-0 z-40 bg-[#121110]/90 backdrop-blur-md px-5 py-3.5 flex items-center justify-between border-b border-[#2e2c28]">
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-2xl font-black tracking-tight">{candidate.name}</h1>
-          <span className="text-2xl font-normal text-zinc-300">{candidate.age}</span>
+          <h1 className="text-2xl font-bold tracking-tight">{candidate.name}</h1>
+          <span className="text-2xl font-normal text-[#C9C6C1]">{candidate.age}</span>
           {candidate.isVerified && (
             <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0" />
           )}
           {isOwnProfile && (
-            <span className="text-[10px] font-black text-black bg-gradient-to-r from-amber-400 to-[#FFC629] px-2.5 py-0.5 rounded-full uppercase tracking-wider ml-1 shadow-sm">
+            <span className="text-[10px] font-bold text-[#121110] bg-[#FFC629] px-2 py-0.5 rounded-md uppercase tracking-wider ml-1">
               Preview Mode
             </span>
           )}
@@ -199,16 +199,16 @@ export function ProfileDetailSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-9 h-9 rounded-full bg-white text-black hover:bg-zinc-200 flex items-center justify-center shadow-lg transition active:scale-95 cursor-pointer shrink-0"
+          className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] text-[#F5F4F2] hover:bg-[#2b2824] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
           title="Close Profile"
         >
-          <ArrowDown className="w-5 h-5 stroke-[2.5]" />
+          <ArrowDown className="w-5 h-5 stroke-[2.2]" />
         </button>
       </div>
 
       <div className="max-w-md mx-auto px-4 pt-3 pb-40 space-y-3.5">
-        {/* 1. Large Photo View */}
-        <div className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden bg-zinc-900 shadow-xl border border-zinc-900">
+        {/* 1. Large Photo View (Redwood 10px card) */}
+        <div className="relative w-full aspect-[3/4] rounded-xl overflow-hidden bg-[#191816] shadow-lg border border-[#2e2c28]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={currentPhoto.url}
@@ -295,12 +295,12 @@ export function ProfileDetailSheet({
         </div>
 
         {/* 2. Looking for Card */}
-        <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
+        <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-1">
+          <div className="flex items-center gap-1.5 text-xs text-[#A8A39B] font-medium">
             <Search className="w-3.5 h-3.5" />
             <span>Looking for</span>
           </div>
-          <p className="text-base font-extrabold text-white">
+          <p className="text-base font-bold text-[#F5F4F2]">
             {candidate.relationshipIntention
               ? candidate.relationshipIntention.replace(/_/g, " ")
               : "Long-term partner"}
@@ -308,9 +308,9 @@ export function ProfileDetailSheet({
         </div>
 
         {/* 3. About Me Card */}
-        <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-2.5">
-          <div className="flex items-center justify-between text-zinc-400">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
+        <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-2.5">
+          <div className="flex items-center justify-between text-[#A8A39B]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C9C6C1]">
               <span className="text-sm font-serif">❝</span>
               <span>About me</span>
             </div>
@@ -319,14 +319,14 @@ export function ProfileDetailSheet({
                 type="button"
                 onClick={handleReport}
                 title="Report or flag content"
-                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+                className="text-[#959088] hover:text-rose-400 transition cursor-pointer"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <p className="text-sm text-zinc-200 leading-relaxed font-normal">
+          <p className="text-sm text-[#E5E2DC] leading-relaxed font-normal">
             {candidate.bio ||
               "I'm at a stage in life where effort, honesty, and emotional availability matter more than games or mixed signals. I want a relationship where we support each other, grow together, and still find little reasons to fall for each other every day. ❤️"}
           </p>
@@ -336,7 +336,7 @@ export function ProfileDetailSheet({
               <button
                 type="button"
                 onClick={() => openReply("BIO", candidate.bio || "About me")}
-                className="px-3.5 py-1.5 rounded-full bg-zinc-800/90 text-white hover:bg-zinc-700 shadow-md flex items-center gap-1.5 text-xs font-bold transition active:scale-95 border border-zinc-700/60"
+                className="px-3.5 py-1.5 rounded-lg bg-[#252320] text-[#F5F4F2] hover:bg-[#2f2c28] shadow-sm flex items-center gap-1.5 text-xs font-semibold transition active:scale-95 border border-[#3a3630]"
               >
                 <Send className="w-3.5 h-3.5 text-sky-400 fill-sky-400 rotate-[-25deg]" />
                 <span>Reply</span>
@@ -346,10 +346,10 @@ export function ProfileDetailSheet({
         </div>
 
         {/* 4. Essentials Card */}
-        <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-2.5">
-          <div className="flex items-center justify-between text-zinc-400">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-              <MessageSquare className="w-3.5 h-3.5 text-zinc-400" />
+        <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-2.5">
+          <div className="flex items-center justify-between text-[#A8A39B]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C9C6C1]">
+              <MessageSquare className="w-3.5 h-3.5 text-[#A8A39B]" />
               <span>Essentials</span>
             </div>
             {!isOwnProfile && (
@@ -357,47 +357,47 @@ export function ProfileDetailSheet({
                 type="button"
                 onClick={handleReport}
                 title="Report or flag content"
-                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+                className="text-[#959088] hover:text-rose-400 transition cursor-pointer"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <div className="space-y-2 text-sm text-zinc-200">
+          <div className="space-y-2 text-sm text-[#E5E2DC]">
             {candidate.gender && (
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 text-center text-amber-400 font-bold leading-none">
+                <span className="w-4 h-4 text-center text-[#FFC629] font-bold leading-none">
                   {["female", "woman", "girl"].includes(candidate.gender.toLowerCase()) ? "♀" : "♂"}
                 </span>
-                <span>Gender: <strong className="text-white">{candidate.gender}</strong></span>
+                <span>Gender: <strong className="text-[#F5F4F2] font-semibold">{candidate.gender}</strong></span>
               </div>
             )}
             {isOwnProfile && (candidate as any).interestedIn && (
               <div className="flex items-center gap-2">
                 <Heart className="w-4 h-4 text-rose-400" />
-                <span>Interested In: <strong className="text-white">{(candidate as any).interestedIn}</strong></span>
+                <span>Interested In: <strong className="text-[#F5F4F2] font-semibold">{(candidate as any).interestedIn}</strong></span>
               </div>
             )}
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-zinc-400" />
+              <MapPin className="w-4 h-4 text-[#959088]" />
               <span>11 kilometers away • {candidate.city}</span>
             </div>
             {candidate.profession && (
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-zinc-400" />
+                <Briefcase className="w-4 h-4 text-[#959088]" />
                 <span>{candidate.profession}</span>
               </div>
             )}
             {candidate.education && (
               <div className="flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-zinc-400" />
+                <GraduationCap className="w-4 h-4 text-[#959088]" />
                 <span>{candidate.education}</span>
               </div>
             )}
             {candidate.height && (
               <div className="flex items-center gap-2">
-                <Ruler className="w-4 h-4 text-zinc-400" />
+                <Ruler className="w-4 h-4 text-[#959088]" />
                 <span>{candidate.height} cm</span>
               </div>
             )}
@@ -408,7 +408,7 @@ export function ProfileDetailSheet({
               <button
                 type="button"
                 onClick={() => openReply("ESSENTIALS", `11 kilometers away in ${candidate.city}`)}
-                className="px-3.5 py-1.5 rounded-full bg-zinc-800/90 text-white hover:bg-zinc-700 shadow-md flex items-center gap-1.5 text-xs font-bold transition active:scale-95 border border-zinc-700/60"
+                className="px-3.5 py-1.5 rounded-lg bg-[#252320] text-[#F5F4F2] hover:bg-[#2f2c28] shadow-sm flex items-center gap-1.5 text-xs font-semibold transition active:scale-95 border border-[#3a3630]"
               >
                 <Send className="w-3.5 h-3.5 text-sky-400 fill-sky-400 rotate-[-25deg]" />
                 <span>Reply</span>
@@ -419,10 +419,10 @@ export function ProfileDetailSheet({
 
         {/* Interests & Passions (Tags) Card */}
         {candidate.interests && candidate.interests.length > 0 && (
-          <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-3">
-            <div className="flex items-center justify-between text-zinc-400">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-3">
+            <div className="flex items-center justify-between text-[#A8A39B]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C9C6C1]">
+                <Sparkles className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>Interests & Passions</span>
               </div>
             </div>
@@ -430,7 +430,7 @@ export function ProfileDetailSheet({
               {candidate.interests.map((interest) => (
                 <span
                   key={interest.id}
-                  className="px-3 py-1.5 rounded-xl bg-zinc-800/90 border border-zinc-700/70 text-xs font-semibold text-zinc-200 shadow-sm flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-md bg-[#22201d] border border-[#35322d] text-xs font-semibold text-[#E5E2DC] flex items-center gap-1.5"
                 >
                   {interest.icon ? <span>{interest.icon}</span> : <span>✨</span>}
                   <span>{interest.name}</span>
@@ -441,9 +441,9 @@ export function ProfileDetailSheet({
         )}
 
         {/* 5. Prompt Card */}
-        <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-2.5">
-          <div className="flex items-center justify-between text-zinc-400">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
+        <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-2.5">
+          <div className="flex items-center justify-between text-[#A8A39B]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C9C6C1]">
               <span className="text-sm font-serif">❝</span>
               <span>{promptQ}</span>
             </div>
@@ -452,14 +452,14 @@ export function ProfileDetailSheet({
                 type="button"
                 onClick={handleReport}
                 title="Report or flag content"
-                className="text-zinc-500 hover:text-rose-400 transition cursor-pointer"
+                className="text-[#959088] hover:text-rose-400 transition cursor-pointer"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <p className="text-xl font-extrabold text-white leading-tight">
+          <p className="text-lg font-bold text-[#F5F4F2] leading-snug">
             {promptA}
           </p>
 
@@ -468,7 +468,7 @@ export function ProfileDetailSheet({
               <button
                 type="button"
                 onClick={() => openReply("PROMPT", `${promptQ} ${promptA}`)}
-                className="px-3.5 py-1.5 rounded-full bg-zinc-800/90 text-white hover:bg-zinc-700 shadow-md flex items-center gap-1.5 text-xs font-bold transition active:scale-95 border border-zinc-700/60"
+                className="px-3.5 py-1.5 rounded-lg bg-[#252320] text-[#F5F4F2] hover:bg-[#2f2c28] shadow-sm flex items-center gap-1.5 text-xs font-semibold transition active:scale-95 border border-[#3a3630]"
               >
                 <Send className="w-3.5 h-3.5 text-sky-400 fill-sky-400 rotate-[-25deg]" />
                 <span>Reply</span>
@@ -478,15 +478,15 @@ export function ProfileDetailSheet({
         </div>
 
         {/* 6. My Anthem Card */}
-        <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800/80 space-y-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-            <Music className="w-3.5 h-3.5 text-zinc-400" />
+        <div className="p-4 rounded-xl bg-[#191816] border border-[#2e2c28] space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C9C6C1]">
+            <Music className="w-3.5 h-3.5 text-[#A8A39B]" />
             <span>My anthem</span>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Album Cover with Play button */}
-            <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-zinc-800 bg-zinc-900 group">
+            <div className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-[#2e2c28] bg-[#22201d] group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={anthemCover}
@@ -494,7 +494,7 @@ export function ProfileDetailSheet({
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                <div className="w-7 h-7 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center">
                   <Play className="w-3.5 h-3.5 text-black fill-black ml-0.5" />
                 </div>
               </div>
@@ -502,11 +502,11 @@ export function ProfileDetailSheet({
 
             {/* Song & Artist Info */}
             <div className="flex-1 min-w-0 space-y-0.5">
-              <h4 className="font-extrabold text-sm text-white truncate">
+              <h4 className="font-bold text-sm text-[#F5F4F2] truncate">
                 {anthemTitle}
               </h4>
-              <div className="flex items-center gap-1.5 text-xs text-zinc-400 truncate">
-                <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#1DB954] text-black font-black text-[9px] flex items-center justify-center">
+              <div className="flex items-center gap-1.5 text-xs text-[#A8A39B] truncate">
+                <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#1DB954] text-black font-bold text-[9px] flex items-center justify-center">
                   ●
                 </span>
                 <span className="truncate">{anthemArtist}</span>
@@ -519,7 +519,7 @@ export function ProfileDetailSheet({
               <button
                 type="button"
                 onClick={() => openReply("ANTHEM", anthemTitle)}
-                className="px-3.5 py-1.5 rounded-full bg-zinc-800/90 text-white hover:bg-zinc-700 shadow-md flex items-center gap-1.5 text-xs font-bold transition active:scale-95 border border-zinc-700/60"
+                className="px-3.5 py-1.5 rounded-lg bg-[#252320] text-[#F5F4F2] hover:bg-[#2f2c28] shadow-sm flex items-center gap-1.5 text-xs font-semibold transition active:scale-95 border border-[#3a3630]"
               >
                 <Send className="w-3.5 h-3.5 text-sky-400 fill-sky-400 rotate-[-25deg]" />
                 <span>Reply</span>
@@ -534,16 +534,16 @@ export function ProfileDetailSheet({
             <button
               type="button"
               onClick={handleBlock}
-              className="w-full py-3.5 rounded-2xl bg-[#1a1a22] hover:bg-zinc-800 text-zinc-200 text-sm font-semibold transition flex items-center justify-center gap-2 border border-zinc-800/80 active:scale-[0.99] cursor-pointer"
+              className="w-full py-3.5 rounded-lg bg-[#22201d] hover:bg-[#2a2723] text-[#E5E2DC] text-sm font-semibold transition flex items-center justify-center gap-2 border border-[#35322d] active:scale-[0.99] cursor-pointer"
             >
-              <UserX className="w-4 h-4 text-zinc-400" />
+              <UserX className="w-4 h-4 text-[#A8A39B]" />
               <span>Block {candidate.name}</span>
             </button>
 
             <button
               type="button"
               onClick={handleReport}
-              className="w-full py-3.5 rounded-2xl bg-[#1a1a22] hover:bg-zinc-800 text-rose-400 text-sm font-semibold transition flex items-center justify-center gap-2 border border-zinc-800/80 active:scale-[0.99] cursor-pointer"
+              className="w-full py-3.5 rounded-lg bg-[#22201d] hover:bg-[#2a2723] text-rose-400 text-sm font-semibold transition flex items-center justify-center gap-2 border border-[#35322d] active:scale-[0.99] cursor-pointer"
             >
               <Flag className="w-4 h-4 text-rose-500" />
               <span>Report {candidate.name}</span>
@@ -557,14 +557,14 @@ export function ProfileDetailSheet({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3.5 rounded-2xl bg-[#1a1a22] hover:bg-zinc-800 text-zinc-200 text-sm font-bold transition flex items-center justify-center gap-2 border border-zinc-800/80 active:scale-[0.99] cursor-pointer shadow-md"
+              className="flex-1 py-3.5 rounded-lg bg-[#22201d] hover:bg-[#2a2723] text-[#E5E2DC] text-sm font-semibold transition flex items-center justify-center gap-2 border border-[#35322d] active:scale-[0.99] cursor-pointer shadow-sm"
             >
               <X className="w-4 h-4" />
               <span>Close Preview</span>
             </button>
             <Link
               href="/settings/edit-profile"
-              className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-[#FFC629] hover:brightness-105 text-black text-sm font-black transition flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 active:scale-[0.99]"
+              className="flex-1 py-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]"
             >
               <Edit3 className="w-4 h-4" />
               <span>Edit Profile</span>
@@ -582,7 +582,7 @@ export function ProfileDetailSheet({
               onPass();
               onClose();
             }}
-            className="w-14 h-14 rounded-full bg-[#181820]/95 hover:bg-zinc-800 border border-zinc-700/80 text-white shadow-2xl flex items-center justify-center pointer-events-auto transition active:scale-90 cursor-pointer"
+            className="w-14 h-14 rounded-full bg-[#191816]/95 hover:bg-[#252320] border border-[#35322d] text-[#F5F4F2] shadow-lg flex items-center justify-center pointer-events-auto transition active:scale-90 cursor-pointer"
             title="Pass"
           >
             <X className="w-6 h-6 stroke-[2.5]" />
@@ -594,7 +594,7 @@ export function ProfileDetailSheet({
               onLike();
               onClose();
             }}
-            className="w-14 h-14 rounded-full bg-[#181820]/95 hover:bg-zinc-800 border border-zinc-700/80 text-rose-500 shadow-2xl flex items-center justify-center pointer-events-auto transition active:scale-90 cursor-pointer"
+            className="w-14 h-14 rounded-full bg-[#191816]/95 hover:bg-[#252320] border border-[#35322d] text-rose-500 shadow-lg flex items-center justify-center pointer-events-auto transition active:scale-90 cursor-pointer"
             title="Like"
           >
             <Heart className="w-7 h-7 fill-rose-500 text-rose-500" />

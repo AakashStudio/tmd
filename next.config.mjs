@@ -3,6 +3,16 @@ const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
   generateEtags: false,
+  experimental: {
+    serverComponentsExternalPackages: [
+      "@whiskeysockets/baileys",
+      "whatsapp-rust-bridge",
+      "libsignal",
+      "pino",
+      "ws",
+      "qrcode",
+    ],
+  },
   async headers() {
     return [
       {

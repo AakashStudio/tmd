@@ -1,93 +1,71 @@
 /**
  * ============================================================================
- * TMD - AURA GOLD DESIGN SYSTEM
- * Official Design System & UI Tokens for TMD (The Match Date)
+ * TMD - REDWOOD DARK DESIGN SYSTEM
+ * Clean Architectural Curves (6px - 12px), Oracle Sans Hierarchy, Warm Charcoal
  * ============================================================================
- * 
- * Aesthetic: Premium Bumble Gold & High-Contrast Obsidian Dark Mode
- * Primary Tone: Vibrant Amber & Rich Bumble Gold
- * Canvas: Deep Obsidian (#08080b)
- * Surface: Onyx Charcoal (#121217) & Elevated Slate (#1a1a24)
- * Radii: Ergonomic Mobile Smooth Rounded Pills & Cards
  */
 
-export const AURA_TOKENS = {
-  name: "TMD Aura Gold Design System",
-  version: "1.0.0",
+export const REDWOOD_TOKENS = {
+  name: "TMD Redwood Dark Design System",
+  version: "2.0.0",
 
   colors: {
-    // Primary Gold Palette
     primary: {
-      bumble: "#FFC629",       // Signature Bumble Yellow / Gold
-      amber: "#F59E0B",        // Warm Golden Amber
-      metallic: "#D4AF37",     // Deep Metallic Gold
-      light: "#FFE382",        // Soft Highlight Gold
-      glow: "rgba(255, 198, 41, 0.35)",
+      bumble: "#FFC629",
+      amber: "#F59E0B",
+      metallic: "#D4AF37",
+      light: "#FFE382",
+      glow: "rgba(255, 198, 41, 0.20)",
     },
 
-    // Gradients
     gradients: {
-      goldPrimary: "bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B]",
-      goldMetallic: "bg-gradient-to-tr from-[#D4AF37] via-[#F59E0B] to-[#FFC629]",
-      goldSubtle: "bg-gradient-to-r from-[#F59E0B]/20 via-[#FFC629]/20 to-[#F59E0B]/20",
-      goldBorder: "border border-amber-400/50",
+      goldPrimary: "bg-[#FFC629]",
+      goldMetallic: "bg-gradient-to-tr from-[#D49B27] to-[#FFC629]",
+      goldSubtle: "bg-[#FFC629]/12",
+      goldBorder: "border border-[#FFC629]/40",
     },
 
-    // Background Canvas & Surfaces
     background: {
-      canvas: "#08080b",       // Ultra-dark Obsidian screen base
-      surface: "#121217",      // Primary card container
-      surfaceElevated: "#1a1a24", // Raised sheet / floating drawer / modals
-      surfaceActive: "#242432", // Tap & hover feedback
-      surfaceInput: "#0f0f14",  // Form inputs & text fields
+      canvas: "#121110",
+      surface: "#191816",
+      surfaceElevated: "#22201d",
+      surfaceActive: "#2b2824",
+      surfaceInput: "#141311",
     },
 
-    // Borders
     border: {
-      subtle: "#1e1e28",
-      card: "#242432",
+      subtle: "#262420",
+      card: "#2e2c28",
       active: "#FFC629",
-      goldGlow: "border-amber-400/40",
+      goldGlow: "border-[#FFC629]/45",
     },
 
-    // Typography & Contrast
     text: {
-      primary: "#FFFFFF",      // Maximum contrast white
-      secondary: "#D1D1D8",    // Clean reading body
-      muted: "#888896",        // Informational & captions
-      gold: "#FFC629",         // Brand gold text
-      goldDark: "#000000",     // Text on primary gold buttons (black for AAA contrast)
-      error: "#EF4444",        // Alerts
-      success: "#10B981",      // Verified & success
+      primary: "#F5F4F2",
+      secondary: "#C9C6C1",
+      muted: "#959088",
+      gold: "#FFC629",
+      goldDark: "#121110",
+      error: "#EF4444",
+      success: "#10B981",
     },
   },
 
-  // Component Classes (Tailwind standard string presets)
   components: {
-    // Primary Action Button (Bumble Gold)
     buttonPrimary:
-      "bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] hover:brightness-105 active:scale-95 text-black font-extrabold shadow-lg shadow-amber-500/20 transition rounded-full select-none",
-
-    // Secondary Action Button (Dark Slate Pill)
+      "bg-[#FFC629] hover:bg-[#F5BA18] active:scale-[0.99] text-[#121110] font-bold shadow-sm transition rounded-lg select-none",
     buttonSecondary:
-      "bg-[#181822] hover:bg-[#22222e] border border-[#2c2c3a] text-white font-bold active:scale-95 transition rounded-full select-none",
-
-    // Card Surface
+      "bg-[#22201d] hover:bg-[#2b2824] border border-[#35322d] text-[#F5F4F2] font-semibold active:scale-[0.99] transition rounded-lg select-none",
     card:
-      "bg-[#121217] border border-[#22222d] rounded-2xl shadow-md",
-
-    // Active Selected Chip / Tag
+      "bg-[#191816] border border-[#2e2c28] rounded-xl shadow-sm",
     chipSelected:
-      "bg-[#FFC629] text-black font-black border border-[#FFC629] shadow-md shadow-amber-500/25",
-
-    // Unselected Chip / Tag
+      "bg-[#FFC629] text-[#121110] font-bold border border-[#FFC629] rounded-md",
     chipUnselected:
-      "bg-[#14141c] text-zinc-300 border border-[#22222f] hover:border-zinc-700",
-
-    // Form Input
+      "bg-[#191816] text-[#C9C6C1] border border-[#2e2c28] hover:border-[#44403a] rounded-md",
     input:
-      "bg-[#0f0f14] border border-[#262634] text-white rounded-xl focus:outline-none focus:border-[#FFC629] focus:ring-1 focus:ring-[#FFC629]/40 placeholder:text-zinc-500 transition",
+      "bg-[#141311] border border-[#322f2b] text-[#F5F4F2] rounded-lg focus:outline-none focus:border-[#FFC629] focus:ring-1 focus:ring-[#FFC629]/30 placeholder:text-[#7a756d] transition",
   },
 } as const;
 
-export type AuraTokens = typeof AURA_TOKENS;
+export const AURA_TOKENS = REDWOOD_TOKENS;
+export type AuraTokens = typeof REDWOOD_TOKENS;

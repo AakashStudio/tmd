@@ -278,16 +278,16 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
       )}
 
       {/* Voice Note Banner */}
-      <div className="w-full mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/20 text-left">
+      <div className="w-full mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-left">
         <div className="flex items-start gap-2.5">
-          <div className="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-[#FFC629] flex items-center justify-center shrink-0 mt-0.5">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-amber-400">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#FFC629]">
               Voice Note Bio
             </h4>
-            <p className="text-[12px] text-zinc-300 mt-0.5 leading-relaxed">
+            <p className="text-[12px] text-[#C9C6C1] mt-0.5 leading-relaxed">
               Record a 30-second voice intro! Anyone viewing your profile or swiping can tap to hear your real voice. You can listen, retake, or replace it anytime.
             </p>
           </div>
@@ -295,28 +295,28 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="w-full mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+        <div className="w-full mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {/* Main Recording Interactive Arena */}
-      <div className="w-full bg-[#111116] border border-zinc-800/80 rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+      <div className="w-full bg-[#22201d] border border-[#35322d] rounded-xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
         {/* Glow backdrop */}
-        <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
 
         {/* State 1: IDLE */}
         {recordingState === "idle" && (
           <div className="flex flex-col items-center">
             {!canReplace && !isOnboarding ? (
               <div className="flex flex-col items-center py-4">
-                <div className="w-16 h-16 rounded-full bg-zinc-800 text-zinc-500 flex items-center justify-center mb-3">
+                <div className="w-16 h-16 rounded-full bg-[#2a2723] text-[#959088] flex items-center justify-center mb-3">
                   <Lock className="w-8 h-8" />
                 </div>
-                <h3 className="text-sm font-bold text-zinc-300">Replacement Locked</h3>
-                <p className="text-xs text-zinc-500 mt-1 max-w-xs">
+                <h3 className="text-sm font-bold text-[#C9C6C1]">Replacement Locked</h3>
+                <p className="text-xs text-[#959088] mt-1 max-w-xs">
                   Upgrade to Gold or PRO to record a new voice note.
                 </p>
               </div>
@@ -325,18 +325,18 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
                 <button
                   type="button"
                   onClick={startRecording}
-                  className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#FFC629] text-black flex items-center justify-center shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition cursor-pointer mb-3 group"
+                  className="w-20 h-20 rounded-full bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition cursor-pointer mb-3 group"
                 >
-                  <Mic className="w-9 h-9 text-black group-hover:scale-110 transition" />
+                  <Mic className="w-9 h-9 text-[#121110] group-hover:scale-110 transition" />
                 </button>
-                <h3 className="text-base font-black text-white">Tap to Record Voice Note</h3>
-                <p className="text-xs text-zinc-400 mt-1 max-w-xs">
+                <h3 className="text-base font-bold text-[#F5F4F2]">Tap to Record Voice Note</h3>
+                <p className="text-xs text-[#A8A39B] mt-1 max-w-xs">
                   Say something fun about yourself (up to {MAX_RECORDING_SECONDS} seconds). People will hear this when swiping on you!
                 </p>
 
                 {/* Or upload audio file */}
-                <div className="mt-4 pt-4 border-t border-zinc-800/60 w-full flex flex-col items-center">
-                  <label className="text-[11px] font-bold text-amber-400/80 hover:text-amber-400 flex items-center gap-1.5 cursor-pointer transition">
+                <div className="mt-4 pt-4 border-t border-[#2e2c28] w-full flex flex-col items-center">
+                  <label className="text-[11px] font-semibold text-[#FFC629] hover:text-[#ffcf47] flex items-center gap-1.5 cursor-pointer transition">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Or upload an audio file</span>
                     <input
@@ -361,7 +361,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
               <button
                 type="button"
                 onClick={stopRecording}
-                className="relative w-20 h-20 rounded-full bg-red-600 text-white flex items-center justify-center shadow-xl shadow-red-600/30 hover:scale-105 active:scale-95 transition cursor-pointer"
+                className="relative w-20 h-20 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition cursor-pointer"
               >
                 <Square className="w-8 h-8 fill-white" />
               </button>
@@ -369,7 +369,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
 
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-xl font-mono font-bold text-white tracking-widest">
+              <span className="text-xl font-mono font-bold text-[#F5F4F2] tracking-widest">
                 {formatSec(elapsedTime)} / {formatSec(MAX_RECORDING_SECONDS)}
               </span>
             </div>
@@ -379,7 +379,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
               {[40, 75, 100, 60, 90, 45, 80, 95, 50, 85, 65, 90, 70, 40].map((h, i) => (
                 <span
                   key={i}
-                  className="w-1 bg-gradient-to-t from-red-600 to-amber-400 rounded-full animate-pulse"
+                  className="w-1 bg-gradient-to-t from-red-600 to-[#FFC629] rounded-sm animate-pulse"
                   style={{
                     height: `${h}%`,
                     animationDelay: `${(i * 0.08).toFixed(2)}s`,
@@ -389,7 +389,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
               ))}
             </div>
 
-            <p className="text-xs text-zinc-400 mt-1">Tap the red square when you're done speaking</p>
+            <p className="text-xs text-[#A8A39B] mt-1">Tap the red square when you're done speaking</p>
           </div>
         )}
 
@@ -397,25 +397,25 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
         {(recordingState === "recorded" || recordingState === "uploading") && (
           <div className="w-full flex flex-col items-center">
             {/* Playback preview controller */}
-            <div className="w-full bg-black/40 border border-amber-500/30 rounded-2xl p-4 flex flex-col gap-3">
+            <div className="w-full bg-[#191816] border border-amber-500/30 rounded-xl p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={togglePreviewPlay}
-                    className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#FFC629] text-black flex items-center justify-center shadow-md shadow-amber-500/20 hover:scale-105 active:scale-95 transition cursor-pointer"
+                    className="w-12 h-12 rounded-full bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition cursor-pointer"
                   >
                     {isPlayingPreview ? (
-                      <Pause className="w-5 h-5 fill-black" />
+                      <Pause className="w-5 h-5 fill-[#121110]" />
                     ) : (
-                      <Play className="w-5 h-5 fill-black ml-0.5" />
+                      <Play className="w-5 h-5 fill-[#121110] ml-0.5" />
                     )}
                   </button>
                   <div className="text-left">
-                    <p className="text-xs font-black uppercase tracking-wider text-amber-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#FFC629]">
                       {isPlayingPreview ? "Listening to preview..." : "Voice Note Ready"}
                     </p>
-                    <p className="text-xs font-mono text-zinc-400 mt-0.5">
+                    <p className="text-xs font-mono text-[#A8A39B] mt-0.5">
                       {formatSec(isPlayingPreview ? previewCurrentTime : duration)} / {formatSec(duration)}
                     </p>
                   </div>
@@ -427,7 +427,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
                     type="button"
                     onClick={retakeRecording}
                     disabled={recordingState === "uploading"}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-bold transition active:scale-95 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2a2723] hover:bg-[#35322d] border border-[#3a3630] text-[#E5E2DC] text-xs font-semibold transition active:scale-95 disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Retake</span>
@@ -436,9 +436,9 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
               </div>
 
               {/* Progress bar */}
-              <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-[#141311] h-2 rounded-sm overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#D4AF37] to-[#FFC629] transition-all duration-150"
+                  className="h-full bg-[#FFC629] transition-all duration-150"
                   style={{
                     width: `${duration > 0 ? (previewCurrentTime / duration) * 100 : 0}%`,
                   }}
@@ -446,7 +446,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-zinc-400 mt-3">
+            <p className="text-xs text-[#A8A39B] mt-3">
               Sounds good? Continue to save this to your profile, or tap <strong>Retake</strong> to record again.
             </p>
           </div>
@@ -459,7 +459,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#FFC629] to-[#D4AF37] text-black font-black text-sm tracking-wide shadow-lg shadow-amber-500/20 hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-sm tracking-wide shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[3]" />
             <span>Use This Voice Note</span>
@@ -468,9 +468,9 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
           <button
             type="button"
             disabled
-            className="w-full py-3.5 px-6 rounded-2xl bg-amber-500/50 text-black font-black text-sm flex items-center justify-center gap-2 cursor-wait"
+            className="w-full py-3.5 px-6 rounded-lg bg-amber-500/50 text-[#121110] font-bold text-sm flex items-center justify-center gap-2 cursor-wait"
           >
-            <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-[#121110] border-t-transparent rounded-full animate-spin" />
             <span>Saving Voice Note...</span>
           </button>
         ) : null}
@@ -481,7 +481,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
             <button
               type="button"
               onClick={onSkip}
-              className="text-xs text-zinc-500 hover:text-zinc-300 font-bold transition underline"
+              className="text-xs text-[#959088] hover:text-[#E5E2DC] font-semibold transition underline"
             >
               Skip Voice Note for now
             </button>
@@ -490,7 +490,7 @@ export const VoiceNoteRecorder: React.FC<VoiceNoteRecorderProps> = ({
             <button
               type="button"
               onClick={onDelete}
-              className="text-xs text-red-400/80 hover:text-red-400 font-bold transition underline"
+              className="text-xs text-red-400/80 hover:text-red-400 font-semibold transition underline"
             >
               Remove Voice Note
             </button>

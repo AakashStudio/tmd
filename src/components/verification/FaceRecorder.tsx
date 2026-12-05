@@ -285,20 +285,20 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
 
       {/* 1. IDLE STATE */}
       {state === "idle" && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e13] border border-[#242432] space-y-4">
-          <div className="relative w-28 h-28 mx-auto rounded-full bg-gradient-to-tr from-[#F59E0B]/20 to-[#FFC629]/20 border-2 border-dashed border-[#FFC629]/60 flex items-center justify-center shadow-lg shadow-amber-500/10">
-            <Camera className="w-10 h-10 text-[#FFC629] animate-pulse" />
+        <div className="p-4 sm:p-5 rounded-xl bg-[#22201d] border border-[#35322d] space-y-4">
+          <div className="relative w-28 h-28 mx-auto rounded-full bg-amber-500/10 border-2 border-dashed border-[#FFC629]/55 flex items-center justify-center">
+            <Camera className="w-10 h-10 text-[#FFC629]" />
             <div className="absolute inset-1 rounded-full border border-white/10" />
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-white">Live 3-Second Face Recording</h3>
-            <p className="text-xs text-[#9e9ea8] max-w-xs mx-auto leading-relaxed">
+            <h3 className="text-sm font-bold text-[#F5F4F2]">Live 3-Second Face Recording</h3>
+            <p className="text-xs text-[#A8A39B] max-w-xs mx-auto leading-relaxed">
               Press the button below, hold your device in front of your face, and hold still for 3 seconds.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-[10px] text-zinc-400 py-1 border-y border-[#1e1e28]">
+          <div className="grid grid-cols-3 gap-2 text-[10px] text-[#A8A39B] py-1.5 border-y border-[#2e2c28]">
             <div className="flex flex-col items-center gap-1">
               <span className="text-base">💡</span>
               <span>Good Light</span>
@@ -317,7 +317,7 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
             <Button
               type="button"
               variant="primary"
-              className="w-full py-3 text-xs font-bold shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2"
+              className="w-full py-3 text-xs font-bold flex items-center justify-center gap-2"
               onClick={handleStartProcess}
             >
               <Video className="w-4 h-4" />
@@ -327,7 +327,7 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
             <button
               type="button"
               onClick={() => fallbackFileInputRef.current?.click()}
-              className="text-[11px] text-[#7a7a88] hover:text-white transition underline"
+              className="text-[11px] text-[#959088] hover:text-[#F5F4F2] transition underline"
             >
               Camera not opening? Upload selfie file instead
             </button>
@@ -337,8 +337,8 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
 
       {/* 2. COUNTDOWN & 3. RECORDING STATES */}
       {(state === "countdown" || state === "recording") && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e13] border border-[#FFC629]/50 space-y-4">
-          <div className="relative w-56 h-56 sm:w-60 sm:h-60 mx-auto rounded-full overflow-hidden border-4 border-[#FFC629] shadow-2xl shadow-amber-500/40 bg-black">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#22201d] border border-[#FFC629]/45 space-y-4">
+          <div className="relative w-56 h-56 sm:w-60 sm:h-60 mx-auto rounded-full overflow-hidden border-4 border-[#FFC629] shadow-xl bg-black">
             <video
               ref={videoRef}
               autoPlay
@@ -353,23 +353,23 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
             {/* Countdown Overlay */}
             {state === "countdown" && (
               <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white backdrop-blur-[2px]">
-                <span className="text-[11px] uppercase tracking-wider text-amber-300 font-semibold mb-1">
+                <span className="text-[11px] uppercase tracking-wider text-[#FFC629] font-semibold mb-1">
                   Get Ready
                 </span>
-                <span className="text-5xl font-black text-white animate-ping">{countdown}</span>
+                <span className="text-5xl font-bold text-white animate-ping">{countdown}</span>
               </div>
             )}
 
             {/* Recording Active Badge */}
             {state === "recording" && (
-              <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/75 border border-[#ef4444] text-[#ef4444] text-[11px] font-extrabold flex items-center gap-1.5 shadow">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444] animate-ping" />
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-md bg-black/80 border border-[#ef4444] text-[#ef4444] text-[11px] font-bold flex items-center gap-1.5 shadow">
+                <span className="w-2 h-2 rounded-full bg-[#ef4444] animate-ping" />
                 <span>Recording... {recordingSecondsLeft}s</span>
               </div>
             )}
           </div>
 
-          <p className="text-xs text-zinc-300 font-medium">
+          <p className="text-xs text-[#C9C6C1] font-medium">
             {state === "countdown"
               ? "Center your face inside the circle..."
               : "Hold still and smile for 3 seconds 😊"}
@@ -377,9 +377,9 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
 
           {/* Progress Bar for the 3 seconds */}
           {state === "recording" && (
-            <div className="w-48 mx-auto h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div className="w-48 mx-auto h-1.5 rounded-sm bg-[#141311] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] transition-all duration-1000 ease-linear"
+                className="h-full bg-[#FFC629] transition-all duration-1000 ease-linear"
                 style={{ width: `${((3 - recordingSecondsLeft + 1) / 3) * 100}%` }}
               />
             </div>
@@ -389,8 +389,8 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
 
       {/* 4. REVIEW & 5. UPLOADING STATES */}
       {(state === "review" || state === "uploading") && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e13] border border-[#10b981]/50 space-y-4">
-          <div className="relative w-56 h-56 sm:w-60 sm:h-60 mx-auto rounded-full overflow-hidden border-4 border-[#10b981] shadow-2xl shadow-[#10b981]/30 bg-black">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#22201d] border border-[#10b981]/45 space-y-4">
+          <div className="relative w-56 h-56 sm:w-60 sm:h-60 mx-auto rounded-full overflow-hidden border-4 border-[#10b981] shadow-xl bg-black">
             {capturedPreviewUrl && (
               capturedBlob?.type.includes("video") ? (
                 <video
@@ -412,15 +412,15 @@ export const FaceRecorder: React.FC<FaceRecorderProps> = ({ onSuccess, onError }
               )
             )}
 
-            <div className="absolute top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/80 border border-[#10b981] text-[#10b981] text-[10px] font-bold flex items-center gap-1 shadow">
+            <div className="absolute top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-black/80 border border-[#10b981] text-[#10b981] text-[10px] font-semibold flex items-center gap-1 shadow">
               <CheckCircle2 className="w-3 h-3" />
               <span>3-Sec Recording Ready</span>
             </div>
           </div>
 
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-white">Face Scan Captured Successfully</h4>
-            <p className="text-[11px] text-[#9e9ea8]">
+            <h4 className="text-xs font-bold text-[#F5F4F2]">Face Scan Captured Successfully</h4>
+            <p className="text-[11px] text-[#A8A39B]">
               Ready to verify? Submit your 3-second recording to activate your TMD Verified badge.
             </p>
           </div>

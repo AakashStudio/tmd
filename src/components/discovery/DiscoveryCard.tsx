@@ -32,7 +32,7 @@ export function DiscoveryCard({ candidate, onOpenProfile }: DiscoveryCardProps) 
   };
 
   return (
-    <div className="relative w-full h-[520px] max-h-[72vh] rounded-lg overflow-hidden shadow-2xl bg-zinc-900 border border-zinc-800 select-none flex flex-col justify-end">
+    <div className="relative w-full h-[520px] max-h-[72vh] rounded-xl overflow-hidden shadow-lg bg-[#191816] border border-[#2e2c28] select-none flex flex-col justify-end">
       {/* Background Image Carousel */}
       <img
         src={photos[photoIndex]?.url}
@@ -56,8 +56,8 @@ export function DiscoveryCard({ candidate, onOpenProfile }: DiscoveryCardProps) 
           {photos.map((_, i) => (
             <div
               key={i}
-              className={`h-1 flex-1 rounded-full transition-all duration-200 ${
-                i === photoIndex ? "bg-white shadow" : "bg-white/30 backdrop-blur-sm"
+              className={`h-1 flex-1 rounded-sm transition-all duration-200 ${
+                i === photoIndex ? "bg-white shadow-xs" : "bg-white/30 backdrop-blur-sm"
               }`}
             />
           ))}
@@ -65,41 +65,41 @@ export function DiscoveryCard({ candidate, onOpenProfile }: DiscoveryCardProps) 
       )}
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#121110] via-black/40 to-transparent pointer-events-none" />
 
       {/* Content Area */}
       <div
         onClick={onOpenProfile}
-        className="relative z-20 p-5 text-white space-y-2 cursor-pointer"
+        className="relative z-20 p-5 text-[#F5F4F2] space-y-2 cursor-pointer"
       >
         {/* Name, Age, Verified (Top Left) */}
         <div className="flex items-center gap-2">
-          <h2 className="text-3xl font-extrabold tracking-tight drop-shadow-md">
+          <h2 className="text-[28px] font-bold tracking-tight drop-shadow-sm">
             {candidate.name}
           </h2>
-          <span className="text-2xl font-light text-zinc-300 drop-shadow-md">
+          <span className="text-2xl font-normal text-[#C9C6C1] drop-shadow-sm">
             {candidate.age}
           </span>
           {candidate.isVerified && (
             <span
               title="Verified Profile"
-              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white shadow-md text-xs font-bold shrink-0"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white shadow-sm text-xs font-bold shrink-0"
             >
               ✓
             </span>
           )}
         </div>
 
-        {/* Middle Row: Left (Long Term + Essentials + Bio) & Right (Arrow Button moved down) */}
+        {/* Middle Row */}
         <div className="flex items-center justify-between gap-3">
           {/* Left: Box details under name */}
           <div className="space-y-1.5 flex-1 min-w-0">
-            {/* Relationship Intention Pill */}
+            {/* Relationship Intention Chip (Redwood 6px) */}
             {candidate.relationshipIntention && (
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/85 text-white border border-rose-400/40 backdrop-blur-md shadow-md">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#22201d]/90 text-[#FFC629] border border-[#FFC629]/35 backdrop-blur-md">
                   <span>💍</span>
-                  <span className="uppercase tracking-wider text-[11px]">
+                  <span className="uppercase tracking-wider text-[10px]">
                     {candidate.relationshipIntention.replace(/_/g, " ")}
                   </span>
                 </span>

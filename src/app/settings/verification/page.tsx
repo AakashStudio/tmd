@@ -51,27 +51,27 @@ export default function VerificationPage() {
   const isPro = entitlements?.canRequestDobCorrection ?? false;
 
   return (
-    <div className="min-h-screen bg-[#08080b] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
-      <div className="w-full max-w-md bg-[#0c0c10] text-white rounded-3xl border border-white/[0.08] shadow-2xl p-5 sm:p-6 pb-24 relative box-border overflow-hidden">
+    <div className="min-h-screen bg-[#121110] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
+      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl p-5 sm:p-6 pb-24 relative box-border overflow-hidden">
         {/* Top Header */}
-        <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-800/80">
+        <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#2e2c28]">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => router.back()}
-              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition active:scale-95 shadow-sm"
+              className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/50 flex items-center justify-center text-[#FFC629] transition active:scale-95 shadow-sm"
             >
-              <ArrowLeft className="w-4 h-4 text-amber-400" />
+              <ArrowLeft className="w-4 h-4 text-[#FFC629]" />
             </button>
             <div>
-              <h1 className="text-base font-extrabold text-white tracking-tight flex items-center gap-2">
+              <h1 className="text-base font-bold text-[#F5F4F2] tracking-tight flex items-center gap-2">
                 <span>Trust & Verification</span>
                 <ShieldCheck className="w-3.5 h-3.5 text-[#FFC629]" />
               </h1>
-              <p className="text-[11px] text-zinc-400">Face scan & DOB verification</p>
+              <p className="text-[11px] text-[#A8A39B]">Face scan & DOB verification</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#FFC629] text-[10px] font-black uppercase tracking-wider">
+          <span className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-[#FFC629] text-[10px] font-bold uppercase tracking-wider">
             Safety
           </span>
         </div>
@@ -82,7 +82,7 @@ export default function VerificationPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-[#10b981]" />
-              <h2 className="text-sm font-bold">Face Verification</h2>
+              <h2 className="text-sm font-bold text-[#F5F4F2]">Face Verification</h2>
             </div>
             {user?.isVerified ? (
               <Badge variant="verified">✓ Verified</Badge>
@@ -91,7 +91,7 @@ export default function VerificationPage() {
             )}
           </div>
 
-          <p className="text-xs text-[#9e9ea8] leading-relaxed">
+          <p className="text-xs text-[#A8A39B] leading-relaxed">
             Record a 3-second live face scan to verify your identity and get the official TMD Verified Badge on your profile.
           </p>
 
@@ -112,13 +112,13 @@ export default function VerificationPage() {
           {/* Already verified card with optional re-record option */}
           {user?.isVerified && !showRecorder && (
             <div className="space-y-3 pt-1">
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+              <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-white">Identity Verified</h3>
-                  <p className="text-[11px] text-zinc-400">
+                  <h3 className="text-xs font-bold text-[#F5F4F2]">Identity Verified</h3>
+                  <p className="text-[11px] text-[#A8A39B]">
                     Your official TMD Verified Badge is active and visible on discovery and chat.
                   </p>
                 </div>
@@ -158,16 +158,16 @@ export default function VerificationPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#FFC629]" />
-              <h2 className="text-sm font-bold">Correct DOB</h2>
+              <h2 className="text-sm font-bold text-[#F5F4F2]">Correct DOB</h2>
             </div>
             <Badge variant={isPro ? "pro" : "neutral"}>
               {isPro ? "PRO Feature" : "PRO Plan Required"}
             </Badge>
           </div>
 
-          <p className="text-xs text-[#9e9ea8] leading-relaxed">
+          <p className="text-xs text-[#A8A39B] leading-relaxed">
             Current DOB:{" "}
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-[#F5F4F2]">
               {profile?.dob ? new Date(profile.dob).toLocaleDateString() : "—"} ({profile?.age} yrs)
             </span>
             .{" "}
@@ -177,11 +177,11 @@ export default function VerificationPage() {
           </p>
 
           {!isPro ? (
-            <div className="p-3.5 rounded-lg bg-[#1e1e26] border border-[#2a2a38] flex items-start gap-3">
+            <div className="p-3.5 rounded-lg bg-[#22201d] border border-[#35322d] flex items-start gap-3">
               <Lock className="w-4 h-4 text-[#FFC629] shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs font-bold text-white block">Exclusive to ₹99 PRO Subscribers</span>
-                <span className="text-[11px] text-[#9e9ea8] block mt-0.5">
+                <span className="text-xs font-bold text-[#F5F4F2] block">Exclusive to ₹99 PRO Subscribers</span>
+                <span className="text-[11px] text-[#A8A39B] block mt-0.5">
                   Upgrade to TMD PRO to unlock DOB Correction requests and Name changes.
                 </span>
               </div>
@@ -205,7 +205,7 @@ export default function VerificationPage() {
               {!dobSuccess && (
                 <form onSubmit={handleDobSubmit} className="space-y-3 pt-1">
                   <div>
-                    <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
                       Correct Date of Birth
                     </label>
                     <input
@@ -213,7 +213,7 @@ export default function VerificationPage() {
                       value={requestedDob}
                       onChange={(e) => setRequestedDob(e.target.value)}
                       required
-                      className="w-full px-3 py-2 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-xs focus:border-[#FFC629] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs focus:border-[#FFC629] focus:outline-none"
                     />
                   </div>
 
@@ -233,7 +233,7 @@ export default function VerificationPage() {
                   )}
 
                   <div>
-                    <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+                    <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
                       Reason / Notes (Optional)
                     </label>
                     <textarea
@@ -241,7 +241,7 @@ export default function VerificationPage() {
                       value={dobNotes}
                       onChange={(e) => setDobNotes(e.target.value)}
                       placeholder="Why does this need to be updated?"
-                      className="w-full px-3 py-2 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-xs focus:border-[#FFC629] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs focus:border-[#FFC629] focus:outline-none"
                     />
                   </div>
 

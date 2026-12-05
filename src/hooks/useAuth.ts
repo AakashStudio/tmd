@@ -11,7 +11,7 @@ export function useAuth() {
   const fetchSession = useCallback(async () => {
     try {
       setIsLoading(true);
-      const res = await fetch("/api/auth/me");
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setUser(data.user);
@@ -30,6 +30,22 @@ export function useAuth() {
 
   useEffect(() => {
     fetchSession();
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        fetchSession();
+      }
+    };
+    const handleFocus = () => {
+      fetchSession();
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [fetchSession]);
 
   const sendOtp = async (provider: "PHONE_OTP" | "EMAIL_OTP", identifier: string) => {

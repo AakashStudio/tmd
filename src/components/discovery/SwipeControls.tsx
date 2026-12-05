@@ -23,7 +23,7 @@ export function SwipeControls({
         onClick={onRewind}
         disabled={disabled}
         aria-label="Rewind"
-        className="relative group p-3 rounded-full bg-zinc-900 border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 active:scale-95 transition-all shadow-lg hover:shadow-amber-500/20 disabled:opacity-40"
+        className="relative group p-3 rounded-full bg-[#191816] border border-[#35322d] text-[#FFC629] hover:bg-[#22201d] active:scale-95 transition-all shadow-sm disabled:opacity-40"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -31,7 +31,7 @@ export function SwipeControls({
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
-          strokeWidth={2.5}
+          strokeWidth={2.2}
         >
           <path
             strokeLinecap="round"
@@ -40,7 +40,7 @@ export function SwipeControls({
           />
         </svg>
         {!canRewind && (
-          <span className="absolute -top-1 -right-1 bg-gradient-to-r from-[#D4AF37] to-[#FFC629] text-black text-[9px] font-black px-1.5 py-0.5 rounded-full shadow">
+          <span className="absolute -top-1 -right-1 bg-[#FFC629] text-[#121110] text-[9px] font-bold px-1.5 py-0.5 rounded-md shadow-xs">
             PRO
           </span>
         )}
@@ -52,7 +52,7 @@ export function SwipeControls({
         onClick={onPass}
         disabled={disabled}
         aria-label="Pass"
-        className="p-4 rounded-full bg-zinc-900 border border-zinc-700/80 text-zinc-300 hover:text-white hover:border-zinc-500 active:scale-95 transition-all shadow-lg disabled:opacity-40"
+        className="p-4 rounded-full bg-[#191816] border border-[#35322d] text-[#C9C6C1] hover:text-[#F5F4F2] hover:border-[#4c4841] active:scale-95 transition-all shadow-sm disabled:opacity-40"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -60,19 +60,19 @@ export function SwipeControls({
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
-          strokeWidth={2.8}
+          strokeWidth={2.5}
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
 
-      {/* Like (Heart) Button - Bumble Gold */}
+      {/* Like (Heart) Button - Redwood Gold */}
       <button
         type="button"
         onClick={onLike}
         disabled={disabled}
         aria-label="Like"
-        className="p-4 rounded-full bg-gradient-to-tr from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black hover:brightness-105 active:scale-95 transition-all shadow-xl shadow-amber-500/35 border border-amber-300/40 disabled:opacity-40"
+        className="p-4 rounded-full bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] active:scale-95 transition-all shadow-md border border-amber-300/40 disabled:opacity-40"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

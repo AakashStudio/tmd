@@ -16,18 +16,31 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
+    const scope = searchParams.get("scope");
+
+    const whereClause =
+      scope === "my"
+        ? {
+            status: "ACTIVE" as const,
+            OR: [
+              { organizerId: user.id },
+              { attendees: { some: { userId: user.id } } },
+              { tickets: { some: { userId: user.id, paymentStatus: "PAID" as const } } },
+            ],
+          }
+        : {
+            status: "ACTIVE" as const,
+            OR: [
+              // Events active within the last 24 hours or upcoming
+              { endDateTime: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+              // OR if current user created the event, they always see it
+              { organizerId: user.id },
+            ],
+            ...(category && category !== "ALL" ? { category } : {}),
+          };
 
     const events = await prisma.event.findMany({
-      where: {
-        status: "ACTIVE",
-        OR: [
-          // Events active within the last 24 hours or upcoming
-          { endDateTime: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-          // OR if current user created the event, they always see it
-          { organizerId: user.id },
-        ],
-        ...(category && category !== "ALL" ? { category } : {}),
-      },
+      where: whereClause,
       include: {
         organizer: {
           include: {

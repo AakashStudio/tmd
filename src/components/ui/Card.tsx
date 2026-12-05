@@ -13,10 +13,10 @@ export const Card: React.FC<CardProps> = ({ children, id, className = "", onClic
     <div
       id={id}
       onClick={onClick}
-      className={`rounded-2xl bg-[#121217] border border-[#22222d] ${
+      className={`rounded-xl bg-[#191816] border border-[#2e2c28] ${
         hasPadding ? "" : "p-4"
-      } text-white shadow-md ${
-        onClick ? "cursor-pointer hover:border-amber-400/40 transition-colors" : ""
+      } text-[#F5F4F2] shadow-sm ${
+        onClick ? "cursor-pointer hover:border-[#FFC629]/45 transition-colors" : ""
       } ${className}`}
     >
       {children}

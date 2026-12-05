@@ -357,22 +357,22 @@ export function LocationPickerModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-sm bg-[#121217] border border-zinc-800 rounded-3xl p-5 text-white flex flex-col max-h-[85vh] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-[#191816] border border-[#2e2c28] rounded-2xl p-5 text-[#F5F4F2] flex flex-col max-h-[85vh] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3 shrink-0">
+        <div className="flex items-center justify-between border-b border-[#2e2c28] pb-3 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 text-[#FFC629] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-[#FFC629] flex items-center justify-center">
               <MapPin className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-white">Select Location</h3>
-              <p className="text-xs text-zinc-400">Country, State & City Dropdowns</p>
+              <h3 className="font-bold text-base text-[#F5F4F2]">Select Location</h3>
+              <p className="text-xs text-[#A8A39B]">Country, State & City Dropdowns</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition"
+            className="w-8 h-8 rounded-lg bg-[#22201d] border border-[#35322d] text-[#A8A39B] hover:text-[#F5F4F2] flex items-center justify-center transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -385,7 +385,7 @@ export function LocationPickerModal({
             type="button"
             onClick={handleDetectGps}
             disabled={isDetectingGps}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/20 to-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold hover:brightness-110 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[#FFC629] text-xs font-semibold hover:bg-amber-500/15 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
           >
             {isDetectingGps ? (
               <>
@@ -401,7 +401,7 @@ export function LocationPickerModal({
           </button>
 
           {gpsMessage && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold flex items-center gap-2">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold flex items-center gap-2">
               <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>{gpsMessage}</span>
             </div>
@@ -410,12 +410,12 @@ export function LocationPickerModal({
           {/* 1. Country Dropdown */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-[#C9C6C1] flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>1. Select Country</span>
               </label>
               {isLoadingCountries && (
-                <Loader2 className="w-3 h-3 text-amber-400 animate-spin" />
+                <Loader2 className="w-3 h-3 text-[#FFC629] animate-spin" />
               )}
             </div>
 
@@ -424,32 +424,32 @@ export function LocationPickerModal({
                 value={selectedCountryCode}
                 onChange={handleCountryChange}
                 disabled={isLoadingCountries}
-                className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs font-semibold focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
+                className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs font-medium focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10"
               >
                 {isLoadingCountries && (
-                  <option value="" disabled className="bg-zinc-900 text-zinc-400">
+                  <option value="" disabled className="bg-[#191816] text-[#959088]">
                     Loading countries...
                   </option>
                 )}
                 {countries.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-zinc-900 text-white">
+                  <option key={c.code} value={c.code} className="bg-[#191816] text-[#F5F4F2]">
                     {c.flag} {c.name} ({c.code})
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* 2. State / Province Dropdown */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-[#C9C6C1] flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>2. Select State / Province</span>
               </label>
               {isLoadingStates && (
-                <Loader2 className="w-3 h-3 text-amber-400 animate-spin" />
+                <Loader2 className="w-3 h-3 text-[#FFC629] animate-spin" />
               )}
             </div>
 
@@ -458,9 +458,9 @@ export function LocationPickerModal({
                 value={selectedStateCode}
                 onChange={handleStateChange}
                 disabled={isLoadingStates || states.length === 0}
-                className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs font-semibold focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10 disabled:opacity-50"
+                className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs font-medium focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10 disabled:opacity-50"
               >
-                <option value="" disabled className="bg-zinc-900 text-zinc-400">
+                <option value="" disabled className="bg-[#191816] text-[#959088]">
                   {isLoadingStates
                     ? "Loading states..."
                     : states.length === 0
@@ -468,24 +468,24 @@ export function LocationPickerModal({
                     : "-- Select State / Province --"}
                 </option>
                 {states.map((s) => (
-                  <option key={s.code} value={s.code} className="bg-zinc-900 text-white">
+                  <option key={s.code} value={s.code} className="bg-[#191816] text-[#F5F4F2]">
                     {s.name} ({s.code})
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* 3. City Dropdown */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-[#C9C6C1] flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#FFC629]" />
                 <span>3. Select City</span>
               </label>
               {isLoadingCities && (
-                <Loader2 className="w-3 h-3 text-amber-400 animate-spin" />
+                <Loader2 className="w-3 h-3 text-[#FFC629] animate-spin" />
               )}
             </div>
 
@@ -494,9 +494,9 @@ export function LocationPickerModal({
                 value={selectedCityName}
                 onChange={handleCityChange}
                 disabled={isLoadingCities || !selectedStateCode || cities.length === 0}
-                className="w-full px-3.5 py-3 rounded-xl bg-zinc-900 border border-zinc-700/80 text-white text-xs font-semibold focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10 disabled:opacity-50"
+                className="w-full px-3.5 py-3 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-xs font-medium focus:outline-none focus:border-[#FFC629] appearance-none cursor-pointer pr-10 disabled:opacity-50"
               >
-                <option value="" disabled className="bg-zinc-900 text-zinc-400">
+                <option value="" disabled className="bg-[#191816] text-[#959088]">
                   {isLoadingCities
                     ? "Loading cities..."
                     : !selectedStateCode
@@ -506,23 +506,23 @@ export function LocationPickerModal({
                     : "-- Select City --"}
                 </option>
                 {cities.map((city, idx) => (
-                  <option key={`${city.name}-${idx}`} value={city.name} className="bg-zinc-900 text-white">
+                  <option key={`${city.name}-${idx}`} value={city.name} className="bg-[#191816] text-[#F5F4F2]">
                     {city.name}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* Selection Preview Card */}
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 flex items-center gap-2.5">
+          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-center gap-2.5">
             <span className="text-base">📍</span>
             <div className="flex-1 truncate">
-              <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">
+              <span className="text-[10px] text-[#FFC629] font-bold uppercase tracking-wider block">
                 Selected Location:
               </span>
-              <span className="font-extrabold text-white text-xs truncate block">
+              <span className="font-bold text-[#F5F4F2] text-xs truncate block">
                 {selectedCityName || "Select city"}
                 {selectedStateName ? `, ${selectedStateName}` : ""}
                 {selectedCountryName ? `, ${selectedCountryName}` : ""}
@@ -535,12 +535,12 @@ export function LocationPickerModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="pt-3 pb-1 border-t border-zinc-800 shrink-0">
+        <div className="pt-3 pb-1 border-t border-[#2e2c28] shrink-0">
           <button
             type="button"
             onClick={handleConfirm}
             disabled={isSaving || !selectedCityName}
-            className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold text-sm transition hover:brightness-105 active:scale-95 shadow-lg shadow-amber-500/20 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-sm transition active:scale-95 shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSaving ? (
               <>

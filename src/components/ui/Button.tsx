@@ -18,25 +18,25 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    "inline-flex items-center justify-center font-bold rounded-full transition-all duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
+    "inline-flex items-center justify-center font-semibold rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC629]/60 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.99]";
 
   const sizeClasses = {
-    sm: "px-3.5 py-1.5 text-xs",
-    md: "px-5 py-2.5 text-sm",
-    lg: "px-6 py-3.5 text-base",
+    sm: "px-3.5 py-2 text-xs",
+    md: "px-4 py-2.5 text-sm",
+    lg: "px-5 py-3 text-sm",
   };
 
   const variantClasses = {
     primary:
-      "bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold hover:brightness-105 shadow-lg shadow-amber-500/25",
+      "bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] font-bold shadow-sm",
     secondary:
-      "bg-[#181822] text-white hover:bg-[#22222e] border border-[#2a2a38]",
+      "bg-[#22201d] text-[#F5F4F2] hover:bg-[#2b2824] border border-[#36332e]",
     outline:
-      "bg-transparent text-white border border-zinc-700 hover:border-amber-400 hover:text-amber-300",
+      "bg-transparent text-[#F5F4F2] border border-[#3a3731] hover:border-[#FFC629] hover:text-[#FFC629]",
     danger:
-      "bg-red-500/20 text-red-400 border border-red-500/40 hover:bg-red-500/30 font-semibold",
+      "bg-red-500/15 text-red-400 border border-red-500/35 hover:bg-red-500/25 font-semibold",
     ghost:
-      "bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-900",
+      "bg-transparent text-[#959088] hover:text-[#F5F4F2] hover:bg-[#22201d]",
   };
 
   return (

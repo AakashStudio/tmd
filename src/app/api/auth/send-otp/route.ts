@@ -6,6 +6,8 @@ import { checkOtpRateLimit } from "@/lib/rate-limiter";
 import { config } from "@/lib/config";
 import { AuthProvider } from "@prisma/client";
 import { isTestIdentifier, TEST_MASTER_OTP, ensureTestProfile } from "@/lib/test-accounts";
+import { sendWhatsAppOtp } from "@/lib/whatsapp-otp";
+import { sendEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -137,9 +139,55 @@ export async function POST(req: NextRequest) {
       console.log(`[TEST/DEV] OTP for ${normalizedIdentifier}: ${rawOtp}`);
     }
 
+    let channel = "DEV";
+
+    if (!isTest) {
+      if (provider === "PHONE_OTP") {
+        const waResult = await sendWhatsAppOtp(normalizedIdentifier, rawOtp);
+        if (waResult.ok) {
+          channel = "WHATSAPP";
+        } else if (waResult.reason === "NOT_ON_WHATSAPP") {
+          return NextResponse.json(
+            { error: "This number is not on WhatsApp. Please enter a WhatsApp-active number or Continue with Google." },
+            { status: 400 }
+          );
+        } else if (!isDev) {
+          return NextResponse.json(
+            { error: "WhatsApp OTP sender is currently offline. Please sign in with Google." },
+            { status: 503 }
+          );
+        }
+      } else if (provider === "EMAIL_OTP") {
+        const hasSmtp = Boolean(
+          (process.env.SMTP_USER || process.env.GMAIL_USER) &&
+          (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD)
+        );
+        const sent = hasSmtp
+          ? await sendEmail({
+              to: normalizedIdentifier,
+              subject: `${rawOtp} is your TMD verification code`,
+              html: `<div style="font-family:sans-serif;padding:20px;background:#0a0a0c;color:#fff;border-radius:12px;"><h2 style="color:#FFC629;margin:0 0 8px;">TMD — The Match Date</h2><p>Your login verification code is:</p><div style="font-size:28px;font-weight:900;letter-spacing:6px;color:#FFC629;margin:14px 0;">${rawOtp}</div><p style="color:#a1a1aa;font-size:12px;">Valid for 5 minutes. Do not share this code.</p></div>`,
+              text: `Your TMD verification code is ${rawOtp}. Valid for 5 minutes.`,
+            })
+          : false;
+        if (sent) {
+          channel = "EMAIL";
+        } else if (!isDev) {
+          return NextResponse.json(
+            { error: "Email OTP is not configured on the server. Please use WhatsApp OTP or Continue with Google." },
+            { status: 503 }
+          );
+        }
+      }
+    }
+
     return NextResponse.json({
       success: true,
-      message: `OTP sent successfully to ${identifier}`,
+      channel,
+      message:
+        channel === "WHATSAPP"
+          ? `OTP sent on WhatsApp to ${identifier}`
+          : `OTP sent successfully to ${identifier}`,
       // Include devOtp in dev, demo mode, or test accounts
       ...((isDev || isTest) ? { devOtp: rawOtp } : {}),
     });

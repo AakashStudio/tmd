@@ -289,46 +289,46 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
 
   /* ================= UNIFIED ONBOARDING APP SHELL ================= */
   return (
-    <div className="w-full max-w-md bg-[#0c0c10] text-white rounded-3xl border border-white/[0.08] shadow-2xl relative box-border overflow-hidden flex flex-col justify-between min-h-[640px] sm:min-h-[720px] select-none">
+    <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl relative box-border overflow-hidden flex flex-col justify-between min-h-[640px] sm:min-h-[720px] select-none">
       {/* Top Header Bar */}
-      <header className="px-5 py-3.5 border-b border-zinc-800/80 flex items-center justify-between sticky top-0 bg-[#0c0c10]/95 backdrop-blur-md z-30">
+      <header className="px-5 py-3.5 border-b border-[#2e2c28] flex items-center justify-between sticky top-0 bg-[#191816]/95 backdrop-blur-md z-30">
         <div className="flex items-center gap-2.5">
           {step > 0 && (
             <button
               type="button"
               onClick={() => setStep((prev) => Math.max(0, prev - 1))}
-              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition active:scale-95 shadow-sm"
+              className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/50 flex items-center justify-center text-[#FFC629] transition active:scale-95 shadow-sm"
               aria-label="Back"
             >
-              <ChevronLeft className="w-4 h-4 text-amber-400" />
+              <ChevronLeft className="w-4 h-4 text-[#FFC629]" />
             </button>
           )}
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#D4AF37] via-[#F59E0B] to-[#FFC629] flex items-center justify-center font-black text-xs text-black shadow-md shadow-amber-500/30">
+          <div className="w-8 h-8 rounded-lg bg-[#FFC629] flex items-center justify-center font-bold text-xs text-[#121110] shadow-sm">
             TMD
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-white leading-tight">Create Profile</h2>
-            <p className="text-[10px] text-zinc-400 leading-none">The Match Date</p>
+            <h2 className="text-sm font-bold text-[#F5F4F2] leading-tight">Create Profile</h2>
+            <p className="text-[10px] text-[#A8A39B] leading-none">The Match Date</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold text-amber-400 bg-amber-400/10 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-semibold text-[#FFC629] bg-amber-400/10 border border-amber-400/30 px-2.5 py-0.5 rounded-md">
             {step === 0 ? "Location Setup" : `Step ${step} of 5`}
           </span>
         </div>
       </header>
 
       {/* Gold Step Progress Bar */}
-      <div className="w-full h-1 bg-zinc-800/80 overflow-hidden">
+      <div className="w-full h-1 bg-[#22201d] overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-[#FFC629] transition-all duration-300 ease-out"
+          className="h-full bg-[#FFC629] transition-all duration-300 ease-out"
           style={{ width: `${Math.max(12, (step / 5) * 100)}%` }}
         />
       </div>
 
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between overflow-y-auto">
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/40 text-xs text-[#ef4444] font-medium">
+          <div className="mb-4 p-3 rounded-lg bg-[#ef4444]/15 border border-[#ef4444]/40 text-xs text-[#ef4444] font-medium">
             {error}
           </div>
         )}
@@ -337,19 +337,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
         {step === 0 && (
           <div className="flex-1 flex flex-col justify-between space-y-6">
             <div className="text-center pt-2 space-y-2">
-              <h1 className="text-2xl sm:text-[28px] font-black tracking-tight text-white leading-tight">
+              <h1 className="text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-[#F5F4F2] leading-tight">
                 So, are you from around here?
               </h1>
-              <p className="text-xs text-zinc-400 font-medium leading-relaxed max-w-xs mx-auto">
+              <p className="text-xs text-[#A8A39B] font-normal leading-relaxed max-w-xs mx-auto">
                 Set your location to see who&apos;s in your neighborhood or beyond. You won&apos;t be able to match with people otherwise.
               </p>
             </div>
 
             {/* Center Graphic: Large Circular Badge with Pin */}
             <div className="my-auto py-6 flex flex-col items-center justify-center">
-              <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-amber-500/20 via-amber-400/10 to-transparent border border-amber-400/30 flex items-center justify-center shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+              <div className="w-32 h-32 rounded-full bg-amber-500/10 border border-amber-400/30 flex items-center justify-center">
                 <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center">
-                  <MapPin className="w-10 h-10 text-[#FFC629] animate-bounce" />
+                  <MapPin className="w-10 h-10 text-[#FFC629]" />
                 </div>
               </div>
             </div>
@@ -359,7 +359,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
               <button
                 type="button"
                 onClick={() => setShowLocationPopup(true)}
-                className="w-full py-3.5 px-6 rounded-full font-black text-sm tracking-wide transition-all shadow-xl active:scale-[0.98] bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold shadow-amber-500/25 hover:brightness-105 cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-lg font-bold text-sm tracking-wide transition-all shadow-sm active:scale-[0.98] bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] cursor-pointer"
               >
                 Continue
               </button>
@@ -368,7 +368,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                 <button
                   type="button"
                   onClick={() => setShowLocationInfo((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white font-bold transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#A8A39B] hover:text-[#F5F4F2] font-semibold transition cursor-pointer"
                 >
                   <span>How is my location used?</span>
                   <ChevronDown
@@ -380,12 +380,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
               </div>
 
               {showLocationInfo && (
-                <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 text-left animate-in slide-in-from-bottom-2 fade-in duration-200 space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#22201d] border border-[#35322d] text-left animate-in slide-in-from-bottom-2 fade-in duration-200 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <ChevronUp className="w-4 h-4 text-amber-400" />
-                    <h4 className="text-sm font-black text-white">Don&apos;t worry—</h4>
+                    <ChevronUp className="w-4 h-4 text-[#FFC629]" />
+                    <h4 className="text-sm font-bold text-[#F5F4F2]">Don&apos;t worry—</h4>
                   </div>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[#A8A39B] leading-relaxed">
                     Your location helps us show potential matches nearby or slightly further away. Your exact location is never shared.
                   </p>
                 </div>
@@ -395,16 +395,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             {/* Location Permission System Popup Modal */}
             {showLocationPopup && (
               <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-                <div className="w-full max-w-sm rounded-3xl bg-[#14141a] border border-white/10 p-6 text-center shadow-2xl animate-in zoom-in-95 duration-150">
-                  <div className="w-12 h-12 mx-auto mb-3.5 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#FFC629]">
+                <div className="w-full max-w-sm rounded-2xl bg-[#191816] border border-[#2e2c28] p-6 text-center shadow-2xl animate-in zoom-in-95 duration-150">
+                  <div className="w-12 h-12 mx-auto mb-3.5 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#FFC629]">
                     <MapPin className="w-6 h-6" />
                   </div>
 
-                  <h3 className="text-sm font-bold text-white mb-2 leading-snug">
+                  <h3 className="text-sm font-bold text-[#F5F4F2] mb-2 leading-snug">
                     Allow TMD to access this device&apos;s location?
                   </h3>
 
-                  <p className="text-[11px] text-zinc-400 mb-5 leading-relaxed">
+                  <p className="text-[11px] text-[#A8A39B] mb-5 leading-relaxed">
                     TMD uses location to show nearby singles, local events, and distance accuracy.
                   </p>
 
@@ -412,7 +412,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                     <button
                       type="button"
                       onClick={() => handlePermissionChoice("WHILE_USING")}
-                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] text-black font-extrabold text-xs shadow-md shadow-amber-500/20 active:scale-95 transition cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-xs shadow-sm active:scale-95 transition cursor-pointer"
                     >
                       While using the app
                     </button>
@@ -420,7 +420,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                     <button
                       type="button"
                       onClick={() => handlePermissionChoice("THIS_TIME")}
-                      className="w-full py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs active:scale-95 transition cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-lg bg-[#22201d] hover:bg-[#2a2723] border border-[#35322d] text-[#E5E2DC] font-semibold text-xs active:scale-95 transition cursor-pointer"
                     >
                       Only this time
                     </button>
@@ -428,7 +428,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                     <button
                       type="button"
                       onClick={() => handlePermissionChoice("DENIED")}
-                      className="w-full py-2 px-3 rounded-xl text-zinc-400 hover:text-white font-medium text-xs transition cursor-pointer"
+                      className="w-full py-2 px-3 rounded-lg text-[#A8A39B] hover:text-[#F5F4F2] font-medium text-xs transition cursor-pointer"
                     >
                       Don&apos;t allow
                     </button>
@@ -443,8 +443,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
         {step === 1 && (
           <div className="space-y-4 w-full box-border flex-1 flex flex-col justify-between">
             <div>
-              <h3 className="text-base font-black text-white">Basic Info</h3>
-              <p className="text-xs text-zinc-400">Tell us your name and details to build your profile</p>
+              <h3 className="text-base font-bold text-[#F5F4F2]">Basic Info</h3>
+              <p className="text-xs text-[#A8A39B]">Tell us your name and details to build your profile</p>
             </div>
             <Input
                 label="Full Name"
@@ -455,7 +455,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           />
 
           <div className="w-full box-border">
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
               Date of Birth (Mandatory)
             </label>
             <input
@@ -465,10 +465,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                 setDobString(e.target.value);
                 setError(null);
               }}
-              className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none appearance-none"
+              className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none appearance-none"
             />
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs text-[#9e9ea8]">Calculated Age:</span>
+              <span className="text-xs text-[#A8A39B]">Calculated Age:</span>
               <Badge variant={isUnder18 ? "danger" : "verified"}>
                 {calculatedAge} Years Old {isUnder18 ? "(Under 18 - Blocked)" : "(Eligible)"}
               </Badge>
@@ -481,39 +481,39 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             </div>
           )}
 
-          <div className="p-3 rounded-lg bg-[#0e0e12] border border-[#1e1e26] space-y-2.5 box-border">
+          <div className="p-3 rounded-lg bg-[#22201d] border border-[#35322d] space-y-2.5 box-border">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={is18PlusConfirmed}
                 onChange={(e) => setIs18PlusConfirmed(e.target.checked)}
-                className="mt-0.5 rounded border-[#383848] text-amber-500 focus:ring-amber-400"
+                className="mt-0.5 rounded border-[#4a453e] text-amber-500 focus:ring-amber-400"
               />
-              <span className="text-xs text-[#9e9ea8] leading-tight">
+              <span className="text-xs text-[#C9C6C1] leading-tight">
                 I confirm that I am at least 18 years of age and that my provided date of birth is accurate.
               </span>
             </label>
 
-            <div className="pt-2 border-t border-white/5 space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+            <div className="pt-2 border-t border-[#2e2c28] space-y-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFC629]">
                 DPDP Itemized Data Consent Notice
               </p>
-              <p className="text-[10px] text-zinc-400 leading-relaxed">
+              <p className="text-[10px] text-[#A8A39B] leading-relaxed">
                 TMD collects your <strong>phone/email</strong> (login), <strong>age/gender/preferences &amp; photos/voice</strong> (profile matchmaking), <strong>optional GPS</strong> (city/event discovery via geocoding), and <strong>optional face scan</strong> (verification badge). You can export or delete your data anytime via Account Settings or{" "}
-                <Link href="/delete-account" className="underline text-zinc-300" target="_blank">/delete-account</Link>.
+                <Link href="/delete-account" className="underline text-[#E5E2DC]" target="_blank">/delete-account</Link>.
               </p>
               <label className="flex items-start gap-2.5 cursor-pointer pt-0.5">
                 <input
                   type="checkbox"
                   checked={dpdpConsentAccepted}
                   onChange={(e) => setDpdpConsentAccepted(e.target.checked)}
-                  className="mt-0.5 rounded border-[#383848] text-amber-500 focus:ring-amber-400"
+                  className="mt-0.5 rounded border-[#4a453e] text-amber-500 focus:ring-amber-400"
                 />
-                <span className="text-xs text-[#9e9ea8] leading-tight">
+                <span className="text-xs text-[#C9C6C1] leading-tight">
                   I give explicit consent to process my profile data as described and accept the{" "}
-                  <Link href="/terms" className="underline text-zinc-200" target="_blank">Terms</Link>,{" "}
-                  <Link href="/privacy" className="underline text-zinc-200" target="_blank">Privacy Policy</Link>, &amp;{" "}
-                  <Link href="/child-safety" className="underline text-zinc-200" target="_blank">Child Safety Policy</Link>.
+                  <Link href="/terms" className="underline text-[#F5F4F2]" target="_blank">Terms</Link>,{" "}
+                  <Link href="/privacy" className="underline text-[#F5F4F2]" target="_blank">Privacy Policy</Link>, &amp;{" "}
+                  <Link href="/child-safety" className="underline text-[#F5F4F2]" target="_blank">Child Safety Policy</Link>.
                 </span>
               </label>
             </div>
@@ -521,13 +521,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
 
           <div className="grid grid-cols-2 gap-3 w-full box-border">
             <div className="w-full box-border">
-              <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+              <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
                 Gender
               </label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value)}
-                className="w-full block max-w-full box-border px-3 py-2.5 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
+                className="w-full block max-w-full box-border px-3 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
               >
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
@@ -536,13 +536,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             </div>
 
             <div className="w-full box-border">
-              <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+              <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
                 Interested In
               </label>
               <select
                 value={interestedIn}
                 onChange={(e) => setInterestedIn(e.target.value)}
-                className="w-full block max-w-full box-border px-3 py-2.5 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
+                className="w-full block max-w-full box-border px-3 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
               >
                 <option value="Female">Women</option>
                 <option value="Male">Men</option>
@@ -567,14 +567,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-semibold text-[#C9C6C1]">
                 Current Location (Country, State, City)
               </label>
               <button
                 type="button"
                 onClick={triggerGpsDetect}
                 disabled={isDetectingLocation}
-                className="text-[11px] font-bold text-[#FFC629] flex items-center gap-1 hover:underline disabled:opacity-50 cursor-pointer"
+                className="text-[11px] font-semibold text-[#FFC629] flex items-center gap-1 hover:underline disabled:opacity-50 cursor-pointer"
               >
                 <MapPin className="w-3 h-3 text-[#FFC629]" />
                 <span>{isDetectingLocation ? "Detecting GPS..." : "Auto-detect GPS"}</span>
@@ -584,17 +584,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             <button
               type="button"
               onClick={() => setIsLocationModalOpen(true)}
-              className="w-full p-3.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-[#FFC629] text-left text-sm transition flex items-center justify-between group cursor-pointer"
+              className="w-full p-3.5 rounded-lg bg-[#141311] border border-[#35322d] hover:border-[#FFC629] text-left text-sm transition flex items-center justify-between group cursor-pointer"
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base shrink-0">📍</span>
-                <span className="text-white font-bold truncate">
+                <span className="text-[#F5F4F2] font-semibold truncate">
                   {city
                     ? `${city}${stateName ? `, ${stateName}` : ""}${countryName ? `, ${countryName}` : ""}`
                     : "Select Country, State, City..."}
                 </span>
               </div>
-              <span className="text-xs font-bold text-amber-400 group-hover:underline shrink-0">
+              <span className="text-xs font-semibold text-[#FFC629] group-hover:underline shrink-0">
                 Choose Dropdown ▾
               </span>
             </button>
@@ -620,7 +620,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                 ✓ Auto-detected via GPS: {city ? `${city}, ${stateName}` : `${latitude.toFixed(3)}°, ${longitude.toFixed(3)}°`}
               </p>
             ) : isDetectingLocation ? (
-              <p className="text-[10px] text-amber-400 mt-1.5 flex items-center gap-1 font-medium animate-pulse">
+              <p className="text-[10px] text-[#FFC629] mt-1.5 flex items-center gap-1 font-medium animate-pulse">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 Detecting current city, state & country...
               </p>
@@ -644,52 +644,52 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           </div>
 
           <div className="w-full box-border">
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
               Education
             </label>
             <div className="relative">
               <select
                 value={education}
                 onChange={(e) => setEducation(e.target.value)}
-                className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none appearance-none cursor-pointer pr-10"
+                className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none appearance-none cursor-pointer pr-10"
               >
-                <option value="Bachelors / Graduate" className="bg-zinc-900 text-white">
+                <option value="Bachelors / Graduate" className="bg-[#191816] text-[#F5F4F2]">
                   Bachelors / Graduate
                 </option>
-                <option value="Masters / Post Graduate" className="bg-zinc-900 text-white">
+                <option value="Masters / Post Graduate" className="bg-[#191816] text-[#F5F4F2]">
                   Masters / Post Graduate
                 </option>
-                <option value="12+ / High School" className="bg-zinc-900 text-white">
+                <option value="12+ / High School" className="bg-[#191816] text-[#F5F4F2]">
                   12+ / High School
                 </option>
-                <option value="Diploma" className="bg-zinc-900 text-white">
+                <option value="Diploma" className="bg-[#191816] text-[#F5F4F2]">
                   Diploma
                 </option>
-                <option value="Doctorate / Ph.D." className="bg-zinc-900 text-white">
+                <option value="Doctorate / Ph.D." className="bg-[#191816] text-[#F5F4F2]">
                   Doctorate / Ph.D.
                 </option>
-                <option value="Professional (CA, MBBS, LLB, etc.)" className="bg-zinc-900 text-white">
+                <option value="Professional (CA, MBBS, LLB, etc.)" className="bg-[#191816] text-[#F5F4F2]">
                   Professional (CA, MBBS, LLB, etc.)
                 </option>
-                <option value="Trade / Vocational" className="bg-zinc-900 text-white">
+                <option value="Trade / Vocational" className="bg-[#191816] text-[#F5F4F2]">
                   Trade / Vocational
                 </option>
-                <option value="Other" className="bg-zinc-900 text-white">
+                <option value="Other" className="bg-[#191816] text-[#F5F4F2]">
                   Other
                 </option>
               </select>
-              <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#A8A39B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           <div className="w-full box-border">
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
               Relationship Intention
             </label>
             <select
               value={relationshipIntention}
               onChange={(e) => setRelationshipIntention(e.target.value)}
-              className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
+              className="w-full block max-w-full box-border px-3.5 py-2.5 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none cursor-pointer"
             >
               <option value="LONG_TERM">Long-term relationship</option>
               <option value="SHORT_TERM_CASUAL">Short-term / casual</option>
@@ -699,7 +699,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-1">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-1">
               Bio
             </label>
             <textarea
@@ -707,7 +707,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Share a short glimpse of your life and passions..."
-              className="w-full px-3.5 py-2 rounded-lg bg-[#14141a] border border-[#24242e] text-white text-sm focus:border-[#FFC629] focus:outline-none"
+              className="w-full px-3.5 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-[#F5F4F2] text-sm focus:border-[#FFC629] focus:outline-none"
             />
           </div>
 
@@ -726,7 +726,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
       {step === 3 && (
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-2">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-2">
               Select Your Interests
             </label>
             <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1">
@@ -743,10 +743,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                           : [...selectedInterestIds, item.id]
                       );
                     }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                       isSelected
-                        ? "bg-[#FFC629] text-black font-bold border-[#FFC629] shadow-sm shadow-amber-500/20"
-                        : "bg-[#14141a] text-[#9e9ea8] border-[#24242e] hover:border-[#383848]"
+                        ? "bg-[#FFC629] text-[#121110] font-bold border-[#FFC629]"
+                        : "bg-[#22201d] text-[#C9C6C1] border-[#35322d] hover:border-[#4a453e]"
                     }`}
                   >
                     {item.name}
@@ -757,7 +757,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block mb-2">
+            <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block mb-2">
               Languages You Speak
             </label>
             <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1">
@@ -774,10 +774,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                           : [...selectedLanguageIds, item.id]
                       );
                     }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                       isSelected
-                        ? "bg-amber-400 text-black font-bold border-amber-400 shadow-sm shadow-amber-500/20"
-                        : "bg-[#14141a] text-[#9e9ea8] border-[#24242e] hover:border-[#383848]"
+                        ? "bg-[#FFC629] text-[#121110] font-bold border-[#FFC629]"
+                        : "bg-[#22201d] text-[#C9C6C1] border-[#35322d] hover:border-[#4a453e]"
                     }`}
                   >
                     {item.name}
@@ -803,16 +803,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider block">
                 Profile Photos ({photos.length}/6)
               </label>
               {photos.length === 0 && (
-                <span className="text-[11px] text-amber-400 font-medium animate-pulse">
+                <span className="text-[11px] text-[#FFC629] font-medium">
                   * 1 photo required
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#6e6e80] mb-3">
+            <p className="text-xs text-[#959088] mb-3">
               Add at least 1 photo. Tap any box to select from your phone gallery or camera. Slot 1 is your main discovery photo.
             </p>
 
@@ -835,7 +835,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                   return (
                     <div
                       key={slotIdx}
-                      className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-[#2e2e3d] bg-[#0e0e12] shadow-sm hover:border-[#FFC629]/60 transition-colors"
+                      className="group relative aspect-[3/4] rounded-lg overflow-hidden border border-[#35322d] bg-[#22201d] shadow-sm hover:border-[#FFC629]/60 transition-colors"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -846,7 +846,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
 
                       {/* Primary badge for Slot 1 */}
                       {isPrimary && (
-                        <span className="absolute top-1.5 left-1.5 bg-gradient-to-r from-[#F59E0B] to-[#FFC629] text-[9px] text-black font-extrabold px-1.5 py-0.5 rounded shadow pointer-events-none">
+                        <span className="absolute top-1.5 left-1.5 bg-[#FFC629] text-[9px] text-[#121110] font-bold px-1.5 py-0.5 rounded shadow pointer-events-none">
                           ★ Main
                         </span>
                       )}
@@ -858,7 +858,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                           e.stopPropagation();
                           handleRemovePhoto(slotIdx);
                         }}
-                        className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/75 hover:bg-[#ef4444] text-white text-xs flex items-center justify-center font-bold transition shadow"
+                        className="absolute top-1.5 right-1.5 w-5 h-5 rounded-md bg-black/75 hover:bg-[#ef4444] text-white text-xs flex items-center justify-center font-bold transition shadow"
                         title="Remove photo"
                       >
                         ✕
@@ -868,7 +868,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                       <button
                         type="button"
                         onClick={() => handleTriggerUpload(slotIdx)}
-                        className="absolute bottom-1 right-1 p-1 rounded-md bg-black/70 hover:bg-[#FFC629] text-white hover:text-black opacity-80 sm:opacity-0 group-hover:opacity-100 transition text-[10px] flex items-center gap-0.5"
+                        className="absolute bottom-1 right-1 p-1 rounded-md bg-black/70 hover:bg-[#FFC629] text-white hover:text-[#121110] opacity-80 sm:opacity-0 group-hover:opacity-100 transition text-[10px] flex items-center gap-0.5"
                         title="Replace photo"
                       >
                         <Camera className="w-3 h-3" />
@@ -883,12 +883,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                     type="button"
                     onClick={() => handleTriggerUpload(slotIdx)}
                     disabled={isUploading}
-                    className="aspect-[3/4] rounded-xl border-2 border-dashed border-[#262634] hover:border-[#FFC629]/70 hover:bg-amber-400/5 bg-[#101016] flex flex-col items-center justify-center p-2 text-center transition group cursor-pointer focus:outline-none"
+                    className="aspect-[3/4] rounded-lg border-2 border-dashed border-[#35322d] hover:border-[#FFC629]/70 hover:bg-amber-400/5 bg-[#22201d] flex flex-col items-center justify-center p-2 text-center transition group cursor-pointer focus:outline-none"
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#1b1b26] group-hover:bg-[#FFC629] text-[#FFC629] group-hover:text-black flex items-center justify-center mb-1.5 transition font-bold shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-[#191816] group-hover:bg-[#FFC629] text-[#FFC629] group-hover:text-[#121110] flex items-center justify-center mb-1.5 transition font-bold shadow-sm">
                       <Plus className="w-4 h-4 group-hover:scale-110 transition-transform" />
                     </div>
-                    <span className="text-[10px] font-semibold text-[#666678] group-hover:text-white transition">
+                    <span className="text-[10px] font-semibold text-[#959088] group-hover:text-[#F5F4F2] transition">
                       {isPrimary ? "+ Main" : `+ Slot ${slotIdx + 1}`}
                     </span>
                   </button>
@@ -900,7 +900,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
             <Button
               type="button"
               variant="outline"
-              className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#161620] hover:bg-[#1e1e2c] border-[#292938] text-white text-xs font-semibold rounded-xl"
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#22201d] hover:bg-[#2a2723] border-[#35322d] text-[#F5F4F2] text-xs font-semibold rounded-lg"
               onClick={() => handleTriggerUpload()}
               isLoading={isUploading}
               disabled={isUploading || photos.length >= 6}
@@ -911,7 +911,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
 
             {/* Optional Fallback URL input */}
             {photos.length < 6 && (
-              <div className="mt-3 pt-3 border-t border-[#1e1e28]">
+              <div className="mt-3 pt-3 border-t border-[#2e2c28]">
                 <div className="flex gap-2">
                   <Input
                     placeholder="Or paste public photo URL..."
@@ -961,15 +961,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-lg font-black text-white flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-amber-400" />
+                <h3 className="text-lg font-bold text-[#F5F4F2] flex items-center gap-2">
+                  <Mic className="w-5 h-5 text-[#FFC629]" />
                   <span>Voice Note Bio</span>
                 </h3>
-                <span className="text-[11px] font-black text-black bg-gradient-to-r from-amber-400 to-[#FFC629] px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-[#121110] bg-[#FFC629] px-2 py-0.5 rounded-md uppercase tracking-wider">
                   Audio Intro
                 </span>
               </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-[#A8A39B] leading-relaxed">
                 Add an audio intro to your profile. Matches will be able to tap and hear your real voice while swiping!
               </p>
             </div>
@@ -992,19 +992,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
 
             {/* Incomplete Voice Note Warning Alert */}
             {showVoiceWarning && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="flex items-center gap-2 text-amber-400 font-bold text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="flex items-center gap-2 text-[#FFC629] font-bold text-xs">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#FFC629]" />
                   <span>Voice Note Complete Nahi Hua Hai!</span>
                 </div>
-                <p className="text-[11px] text-zinc-300 leading-relaxed">
+                <p className="text-[11px] text-[#C9C6C1] leading-relaxed">
                   Aapne voice note record nahi kiya hai. TMD par authentic voice intro wali profiles ko 3x zyada matches aur date requests milti hain. Kya aap abhi record karna chahte hain?
                 </p>
                 <div className="flex gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setShowVoiceWarning(false)}
-                    className="flex-1 py-2 px-3 rounded-full bg-gradient-to-r from-amber-400 to-[#FFC629] text-black text-xs font-black hover:brightness-105 active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] text-xs font-bold active:scale-95 transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Mic className="w-3.5 h-3.5" />
                     <span>Record Voice Now</span>
@@ -1016,7 +1016,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onCompleted 
                       setShowVoiceWarning(false);
                       handleSubmit(null, null);
                     }}
-                    className="py-2 px-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs font-bold active:scale-95 transition whitespace-nowrap cursor-pointer"
+                    className="py-2 px-3.5 rounded-lg bg-[#22201d] hover:bg-[#2a2723] border border-[#35322d] text-[#C9C6C1] hover:text-[#F5F4F2] text-xs font-semibold active:scale-95 transition whitespace-nowrap cursor-pointer"
                   >
                     Skip For Now
                   </button>

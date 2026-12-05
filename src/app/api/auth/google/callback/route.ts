@@ -1,8 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
+import { jwtVerify } from "jose";
 import { prisma } from "@/lib/db";
 import { createSessionToken } from "@/lib/auth-crypto";
 import { config } from "@/lib/config";
 import { AuthProvider } from "@prisma/client";
+
+const STATE_SECRET = new TextEncoder().encode(config.auth.sessionSecret);
+let googleEnumEnsured = false;
+
+async function ensureGoogleAuthProviderEnum() {
+  if (googleEnumEnsured) return;
+  try {
+    await prisma.$executeRawUnsafe(
+      `ALTER TYPE "AuthProvider" ADD VALUE IF NOT EXISTS 'GOOGLE'`
+    );
+    googleEnumEnsured = true;
+  } catch (err) {
+    // Log but continue — enum value may already exist or DB user may lack DDL privileges
+    console.warn("Could not auto-ensure AuthProvider.GOOGLE enum:", err);
+  }
+}
 
 interface GoogleTokenResponse {
   access_token: string;
@@ -24,6 +41,66 @@ interface GoogleUserInfo {
   email_verified?: boolean;
 }
 
+function buildAndroidHandoffResponse(query: string): NextResponse {
+  const customSchemeUrl = `tmd://auth?${query}`;
+  const intentUrl = `intent://auth?${query}#Intent;scheme=tmd;package=com.tmd.thematchdate;end`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Returning to TMD...</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#08080b;color:#fff;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center}
+    .card{max-width:340px;width:100%;background:#121218;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px 20px}
+    .btn{display:inline-block;margin-top:18px;background:#FFC629;color:#0a0a0c;font-weight:800;text-decoration:none;padding:14px 24px;border-radius:999px;font-size:15px}
+    p{color:#a1a1aa;font-size:13px;line-height:1.5;margin:8px 0 0}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0;color:#FFC629">Signed in to TMD</h2>
+    <p>Returning automatically to The Match Date app...</p>
+    <a class="btn" href=${JSON.stringify(customSchemeUrl)}>Open TMD App</a>
+  </div>
+  <script>
+    (function () {
+      var intentUrl = ${JSON.stringify(intentUrl)};
+      var schemeUrl = ${JSON.stringify(customSchemeUrl)};
+      try { window.location.replace(intentUrl); } catch (e) {}
+      setTimeout(function () {
+        try { window.location.href = schemeUrl; } catch (e) {}
+      }, 350);
+    })();
+  </script>
+</body>
+</html>`;
+
+  const response = new NextResponse(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+  response.cookies.set("g_oauth_state", "", {
+    httpOnly: true,
+    secure: config.app.isProduction,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}
+
+function redirectError(baseUrl: string, platform: string, code: string) {
+  if (platform === "android") {
+    return buildAndroidHandoffResponse(`error=${encodeURIComponent(code)}`);
+  }
+  return NextResponse.redirect(new URL(`/?auth_error=${encodeURIComponent(code)}`, baseUrl));
+}
+
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const code = searchParams.get("code");
@@ -34,20 +111,36 @@ export async function GET(req: NextRequest) {
   const protocol = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || `${protocol}://${host}`;
 
+  let platform = "web";
+  let stateValid = false;
+
+  if (state) {
+    try {
+      const verified = await jwtVerify(state, STATE_SECRET, { algorithms: ["HS256"] });
+      if (verified.payload?.platform === "android") {
+        platform = "android";
+      }
+      stateValid = true;
+    } catch {
+      const storedState = req.cookies.get("g_oauth_state")?.value;
+      if (storedState && storedState === state) {
+        stateValid = true;
+      }
+    }
+  }
+
   if (error) {
     console.error("Google OAuth error from provider:", error);
-    return NextResponse.redirect(new URL(`/?auth_error=${encodeURIComponent(error)}`, baseUrl));
+    return redirectError(baseUrl, platform, error);
   }
 
   if (!code || !state) {
-    return NextResponse.redirect(new URL("/?auth_error=missing_oauth_params", baseUrl));
+    return redirectError(baseUrl, platform, "missing_oauth_params");
   }
 
-  // Verify CSRF state against cookie
-  const storedState = req.cookies.get("g_oauth_state")?.value;
-  if (!storedState || storedState !== state) {
+  if (!stateValid) {
     console.error("Google OAuth state mismatch or expired");
-    return NextResponse.redirect(new URL("/?auth_error=invalid_state", baseUrl));
+    return redirectError(baseUrl, platform, "invalid_state");
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -55,7 +148,7 @@ export async function GET(req: NextRequest) {
 
   if (!clientId || !clientSecret) {
     console.error("Google OAuth credentials missing on server");
-    return NextResponse.redirect(new URL("/?auth_error=google_not_configured", baseUrl));
+    return redirectError(baseUrl, platform, "google_not_configured");
   }
 
   const redirectUri = `${baseUrl}/api/auth/google/callback`;
@@ -79,12 +172,12 @@ export async function GET(req: NextRequest) {
     if (!tokenRes.ok) {
       const errBody = await tokenRes.text();
       console.error("Failed to exchange Google OAuth code:", errBody);
-      return NextResponse.redirect(new URL("/?auth_error=token_exchange_failed", baseUrl));
+      return redirectError(baseUrl, platform, "token_exchange_failed");
     }
 
     const tokenData: GoogleTokenResponse = await tokenRes.json();
     if (!tokenData.access_token) {
-      return NextResponse.redirect(new URL("/?auth_error=no_access_token", baseUrl));
+      return redirectError(baseUrl, platform, "no_access_token");
     }
 
     // 2. Fetch Google user profile
@@ -96,19 +189,21 @@ export async function GET(req: NextRequest) {
 
     if (!profileRes.ok) {
       console.error("Failed to fetch Google userinfo:", await profileRes.text());
-      return NextResponse.redirect(new URL("/?auth_error=profile_fetch_failed", baseUrl));
+      return redirectError(baseUrl, platform, "profile_fetch_failed");
     }
 
     const googleUser: GoogleUserInfo = await profileRes.json();
 
     if (!googleUser.email) {
-      return NextResponse.redirect(new URL("/?auth_error=no_email_returned", baseUrl));
+      return redirectError(baseUrl, platform, "no_email_returned");
     }
 
     const email = googleUser.email.toLowerCase().trim();
 
+    // Ensure PostgreSQL AuthProvider enum includes 'GOOGLE' (self-heals unmigrated prod DBs)
+    await ensureGoogleAuthProviderEnum();
+
     // 3. Find or Create User in Database
-    // Check if identity already linked
     let identity = await prisma.authIdentity.findUnique({
       where: {
         provider_identifier: {
@@ -134,14 +229,12 @@ export async function GET(req: NextRequest) {
         data: { lastActiveAt: new Date() },
       });
     } else {
-      // Identity not found, check if user exists by email
       user = await prisma.user.findUnique({
         where: { email },
         include: { profile: true },
       });
 
       if (user) {
-        // Link Google auth identity to existing user
         await prisma.authIdentity.create({
           data: {
             userId: user.id,
@@ -154,7 +247,6 @@ export async function GET(req: NextRequest) {
           data: { lastActiveAt: new Date() },
         });
       } else {
-        // Create new User and link Google AuthIdentity
         user = await prisma.user.create({
           data: {
             email,
@@ -169,6 +261,18 @@ export async function GET(req: NextRequest) {
           },
           include: { profile: true },
         });
+        const freePlan = await prisma.plan.findUnique({ where: { code: "FREE" } });
+        if (freePlan) {
+          await prisma.subscription.create({
+            data: {
+              userId: user.id,
+              planId: freePlan.id,
+              status: "ACTIVE",
+              startDate: new Date(),
+              endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+            },
+          }).catch(() => null);
+        }
       }
     }
 
@@ -179,11 +283,16 @@ export async function GET(req: NextRequest) {
       status: user.status,
     });
 
-    // 5. Build Redirect response
+    // 5. Build Redirect / Handoff response
+    if (platform === "android") {
+      return buildAndroidHandoffResponse(
+        `token=${encodeURIComponent(sessionToken)}&hasProfile=${Boolean(user.profile)}`
+      );
+    }
+
     const targetUrl = new URL("/", baseUrl);
     const response = NextResponse.redirect(targetUrl);
 
-    // Set secure session cookie
     response.cookies.set(config.auth.cookieName, sessionToken, {
       httpOnly: true,
       secure: config.app.isProduction,
@@ -192,7 +301,6 @@ export async function GET(req: NextRequest) {
       maxAge: config.auth.sessionTtlSeconds,
     });
 
-    // Clear state cookie
     response.cookies.set("g_oauth_state", "", {
       httpOnly: true,
       secure: config.app.isProduction,
@@ -204,6 +312,6 @@ export async function GET(req: NextRequest) {
     return response;
   } catch (err) {
     console.error("Unexpected error during Google OAuth callback:", err);
-    return NextResponse.redirect(new URL("/?auth_error=oauth_internal_error", baseUrl));
+    return redirectError(baseUrl, platform, "oauth_internal_error");
   }
 }

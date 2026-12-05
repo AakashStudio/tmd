@@ -21,19 +21,19 @@ export const Input: React.FC<InputProps> = ({
   return (
     <div className="w-full flex flex-col gap-1.5 text-left">
       {label && (
-        <label htmlFor={inputId} className="text-xs font-semibold text-[#9e9ea8] uppercase tracking-wider">
+        <label htmlFor={inputId} className="text-xs font-semibold text-[#C9C6C1] tracking-normal">
           {label}
         </label>
       )}
       <input
         id={inputId}
-        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#0f0f14] border ${
-          error ? "border-red-500" : "border-[#242432] focus:border-[#FFC629]"
-        } text-white placeholder-zinc-500 text-sm transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-[#FFC629]/30 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+        className={`w-full px-3.5 py-2.5 rounded-lg bg-[#141311] border ${
+          error ? "border-red-500" : "border-[#322f2b] focus:border-[#FFC629]"
+        } text-[#F5F4F2] placeholder-[#7a756d] text-sm transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-[#FFC629]/30 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
         {...props}
       />
       {error && <p className="text-xs text-red-400 font-medium">{error}</p>}
-      {!error && helperText && <p className="text-xs text-zinc-500">{helperText}</p>}
+      {!error && helperText && <p className="text-xs text-[#959088]">{helperText}</p>}
     </div>
   );
 };

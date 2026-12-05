@@ -82,24 +82,24 @@ export function ReplyModal({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="w-full max-w-sm bg-[#121217] border border-zinc-800 rounded-3xl p-5 text-white shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+        className="w-full max-w-sm bg-[#191816] border border-[#2e2c28] rounded-2xl p-5 text-[#F5F4F2] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2e2c28]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#FFC629]/15 text-[#FFC629] flex items-center justify-center">
               <Send className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white">{getSectionTitle()}</h3>
-              <p className="text-[11px] text-zinc-400">Pre-match message • Seen before matching</p>
+              <h3 className="font-bold text-sm text-[#F5F4F2]">{getSectionTitle()}</h3>
+              <p className="text-[11px] text-[#959088]">Pre-match message • Seen before matching</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-zinc-800/80 hover:bg-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white transition"
+            className="w-8 h-8 rounded-lg bg-[#22201d] hover:bg-[#2b2824] flex items-center justify-center text-[#959088] hover:text-[#F5F4F2] transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -124,7 +124,7 @@ export function ReplyModal({
                 key={idx}
                 type="button"
                 onClick={() => setMessage(s)}
-                className="text-xs px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/60 transition"
+                className="text-xs px-2.5 py-1.5 rounded-md bg-[#22201d] hover:bg-[#2b2824] text-[#C9C6C1] border border-[#322f2b] transition"
               >
                 {s}
               </button>
@@ -142,9 +142,9 @@ export function ReplyModal({
               maxLength={300}
               rows={3}
               autoFocus
-              className="w-full p-3 rounded-2xl bg-zinc-900 border border-zinc-700/80 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-rose-500 resize-none transition"
+              className="w-full p-3 rounded-lg bg-[#141311] border border-[#322f2b] text-[#F5F4F2] placeholder-[#7a756d] text-sm focus:outline-none focus:border-[#FFC629] resize-none transition"
             />
-            <div className="text-[10px] text-zinc-500 text-right pr-2">
+            <div className="text-[10px] text-[#959088] text-right pr-2">
               {message.length}/300
             </div>
           </div>
@@ -152,7 +152,7 @@ export function ReplyModal({
           <button
             type="submit"
             disabled={!message.trim() || isSending}
-            className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:opacity-95 disabled:opacity-50 transition shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2"
+            className="w-full py-3 px-4 rounded-lg font-bold text-sm text-[#121110] bg-[#FFC629] hover:bg-[#F3B916] disabled:opacity-50 transition shadow-sm flex items-center justify-center gap-2"
           >
             {isSending ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

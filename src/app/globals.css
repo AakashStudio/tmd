@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================================
-   ORACLE SANS TYPOGRAPHY DEFINITION
+   ORACLE REDWOOD TYPOGRAPHY — COMPLETE WEIGHT SPECTRUM (NO FAUX-BOLD)
    ============================================================================ */
 @font-face {
   font-family: 'Oracle Sans';
@@ -17,6 +17,14 @@
   font-family: 'Oracle Sans';
   src: url('/fonts/OracleSans_W_Rg.woff2') format('woff2');
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oracle Sans';
+  src: url('/fonts/OracleSans_W_Rg.woff2') format('woff2');
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
@@ -45,24 +53,37 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Oracle Sans';
+  src: url('/fonts/OracleSans_W_XBd.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ============================================================================
-   TMD - AURA GOLD DESIGN SYSTEM
-   Global Theme CSS Variables
+   TMD REDWOOD DARK DESIGN SYSTEM
+   Warm Charcoal Surfaces, Crisp 1px Borders, Restrained Curves (4px - 14px)
    ============================================================================ */
 :root {
   --font-primary: 'Oracle Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bg-primary: #08080b;
-  --bg-surface: #121217;
-  --bg-surface-elevated: #1a1a24;
+  --bg-primary: #121110;
+  --bg-surface: #191816;
+  --bg-surface-elevated: #22201d;
+  --border-subtle: rgba(255, 255, 255, 0.1);
   --color-primary: #FFC629;
   --color-primary-amber: #F59E0B;
   --color-primary-metallic: #D4AF37;
   --color-accent: #FFC629;
-  --text-primary: #ffffff;
-  --text-secondary: #d1d1d8;
-  --text-muted: #888896;
+  --text-primary: #F5F4F2;
+  --text-secondary: #C9C6C1;
+  --text-muted: #959088;
 
-  /* Spacing Tokens */
+  /* Redwood 4px Base Spacing & Curvature Tokens */
+  --radius-sm: 4px;
+  --radius-control: 8px;
+  --radius-card: 10px;
+  --radius-modal: 12px;
   --space-micro: 4px;
   --space-compact: 8px;
   --space-related: 12px;
@@ -75,7 +96,10 @@ html {
   color: var(--text-primary);
   background: var(--bg-primary);
   font-family: var(--font-primary);
+  font-feature-settings: "kern" 1, "liga" 1, "cv05" 1;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden !important;
   max-width: 100%;
   box-sizing: border-box;
@@ -85,12 +109,19 @@ body {
   color: var(--text-primary);
   background: var(--bg-primary);
   font-family: var(--font-primary);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden !important;
   max-width: 100%;
   width: 100%;
   position: relative;
   box-sizing: border-box;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+  font-synthesis-weight: none;
 }
 
 *, *::before, *::after {
@@ -103,30 +134,30 @@ body {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem; /* 20px */
-  padding-right: 1.25rem; /* 20px */
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
   box-sizing: border-box;
   overflow-x: hidden;
 }
 
 /* ============================================================================
-   Platform-Wide Dropdown Styling (Pure White Chevron Icon Across Entire App)
+   Platform-Wide Dropdown Styling (Crisp White Chevron Icon)
    ============================================================================ */
 select {
   appearance: none !important;
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23f5f4f2' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E") !important;
   background-position: right 0.85rem center !important;
   background-repeat: no-repeat !important;
-  background-size: 1rem 1rem !important;
+  background-size: 0.95rem 0.95rem !important;
   padding-right: 2.5rem !important;
   cursor: pointer;
 }
 
 select option {
-  background-color: #121217 !important;
-  color: #ffffff !important;
+  background-color: #191816 !important;
+  color: #f5f4f2 !important;
   padding: 8px !important;
 }
 
@@ -151,7 +182,7 @@ input[type="datetime-local"] {
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1) brightness(1.5) !important;
+  filter: invert(1) brightness(1.4) !important;
   cursor: pointer;
   opacity: 0.85;
 }
@@ -162,13 +193,13 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-box-shadow: 0 0 0px 1000px #121217 inset !important;
+  -webkit-text-fill-color: #f5f4f2 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #191816 inset !important;
   transition: background-color 5000s ease-in-out 0s !important;
 }
 
 /* ============================================================================
-   Custom Scrollbar Utilities (Eradicates Ugly Browser Scrollbars)
+   Custom Scrollbar Utilities
    ============================================================================ */
 .scrollbar-none::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
@@ -179,8 +210,8 @@ select:-webkit-autofill {
 
 .scrollbar-none,
 .no-scrollbar {
-  -ms-overflow-style: none !important; /* IE and Edge */
-  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -191,7 +222,7 @@ select:-webkit-autofill {
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #272732;
+  background: #35322e;
   border-radius: 4px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {

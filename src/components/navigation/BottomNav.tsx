@@ -33,8 +33,8 @@ export const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#0a0a0c]/95 backdrop-blur-md border-t border-[#1e1e26] max-w-md mx-auto">
-      <div className="flex items-center justify-around h-16 px-5">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#161513]/95 backdrop-blur-md border-t border-[#2e2c28] max-w-md mx-auto">
+      <div className="flex items-center justify-around h-16 px-4">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -46,22 +46,23 @@ export const BottomNav: React.FC = () => {
             <Link
               key={item.label}
               href={item.href}
-              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors select-none ${
-                isActive ? "text-[#F59E0B]" : "text-[#7a7a88] hover:text-white"
+              className={`relative flex flex-col items-center justify-center flex-1 h-full py-1 transition-colors select-none ${
+                isActive ? "text-[#FFC629]" : "text-[#959088] hover:text-[#F5F4F2]"
               }`}
             >
+              {isActive && (
+                <span className="absolute top-0 inset-x-4 h-[2px] bg-[#FFC629] rounded-b-sm" />
+              )}
               <div className="relative">
                 <Icon
-                  className={`w-5 h-5 mb-1 transition-transform ${
-                    isActive ? "scale-110" : ""
-                  }`}
-                  strokeWidth={isActive ? 2.5 : 1.8}
+                  className="w-5 h-5 mb-1 transition-transform"
+                  strokeWidth={isActive ? 2.25 : 1.75}
                 />
                 {item.label === "Chat" && unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FFC629] ring-2 ring-[#0a0a0c] shadow-sm animate-pulse" />
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FFC629] ring-2 ring-[#161513]" />
                 )}
               </div>
-              <span className={`text-[11px] font-medium tracking-tight ${isActive ? "font-bold text-white" : ""}`}>
+              <span className={`text-[11px] tracking-normal ${isActive ? "font-bold text-[#F5F4F2]" : "font-medium"}`}>
                 {item.label}
               </span>
             </Link>

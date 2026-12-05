@@ -1,0 +1,3 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class com.tmd.thematchdate.data.model.** { *; }
+-keepclassmembers class com.tmd.thematchdate.data.model.** { *; }

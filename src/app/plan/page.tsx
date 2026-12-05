@@ -389,38 +389,38 @@ export default function PlansPage() {
     PLAN_DETAILS[selectedPlanCode] || PLAN_DETAILS["TIER_149"];
 
   return (
-    <div className="min-h-screen bg-[#08080b] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
-      <div className="w-full max-w-md bg-[#0c0c10] text-white rounded-3xl border border-white/[0.08] shadow-2xl pb-52 relative box-border overflow-x-hidden select-none">
+    <div className="min-h-screen bg-[#121110] flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 w-full box-border overflow-x-hidden">
+      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl pb-52 relative box-border overflow-x-hidden select-none">
         {/* 1. TOP HEADER */}
-        <div className="sticky top-0 inset-x-0 z-40 bg-[#0c0c10]/95 backdrop-blur-md px-5 py-3.5 flex items-center justify-between border-b border-zinc-800/80">
+        <div className="sticky top-0 inset-x-0 z-40 bg-[#191816]/95 backdrop-blur-md px-5 py-3.5 flex items-center justify-between border-b border-[#2e2c28]">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => router.back()}
-              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition active:scale-95 shadow-sm"
+              className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/50 flex items-center justify-center text-[#FFC629] transition active:scale-95 shadow-sm"
               title="Back"
             >
-              <ArrowLeft className="w-4 h-4 text-amber-400" />
+              <ArrowLeft className="w-4 h-4 text-[#FFC629]" />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-base tracking-tight text-white">Membership Plans</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-[#D4AF37] to-[#FFC629] text-black uppercase shadow-sm">
+                <span className="font-bold text-base tracking-tight text-[#F5F4F2]">Membership Plans</span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FFC629] text-[#121110] uppercase">
                   GOLD
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-400">Unlock all TMD VIP dating features</p>
+              <p className="text-[11px] text-[#A8A39B]">Unlock all TMD VIP dating features</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#FFC629] text-[10px] font-black uppercase tracking-wider">
+          <span className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-[#FFC629] text-[10px] font-bold uppercase tracking-wider">
             Premium
           </span>
         </div>
 
-      <div className="px-5 pt-3 space-y-6">
+      <div className="px-5 pt-4 space-y-6">
         {/* Success Alert */}
         {successMessage && (
-          <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in">
+          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in">
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>{successMessage}</span>
           </div>
@@ -428,14 +428,14 @@ export default function PlansPage() {
 
         {/* Active Subscription Banner */}
         {subscription && subscription.planCode !== "FREE" && (
-          <div className="p-3 rounded-2xl bg-[#171720] border border-amber-500/30 flex items-center justify-between text-xs">
+          <div className="p-3 rounded-xl bg-[#22201d] border border-amber-500/30 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-zinc-300 font-semibold">
-                Active Plan: <span className="text-amber-300">{subscription.planName}</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="text-[#C9C6C1] font-semibold">
+                Active Plan: <span className="text-[#FFC629]">{subscription.planName}</span>
               </span>
             </div>
-            <span className="text-[11px] text-zinc-400 font-medium">
+            <span className="text-[11px] text-[#A8A39B] font-medium">
               {subscription.daysRemaining} days left
             </span>
           </div>
@@ -443,14 +443,14 @@ export default function PlansPage() {
 
         {/* 2. MAIN HEADLINE (Dynamic based on selected plan) */}
         <div className="space-y-1">
-          <h1 className="text-[26px] font-black leading-tight text-white tracking-tight">
+          <h1 className="text-[24px] font-bold leading-tight text-[#F5F4F2] tracking-[-0.02em]">
             {activePlanDetails.headline}
           </h1>
         </div>
 
         {/* 3. SELECT A PLAN SECTION */}
         <div className="space-y-3">
-          <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+          <h2 className="text-xs font-semibold text-[#A8A39B] uppercase tracking-wider">
             Select a plan
           </h2>
 
@@ -467,33 +467,33 @@ export default function PlansPage() {
                 <div
                   key={pkg.code}
                   onClick={() => setSelectedPlanCode(pkg.code)}
-                  className={`relative p-3.5 rounded-2xl cursor-pointer transition-all flex flex-col justify-between min-h-[145px] ${
+                  className={`relative p-3.5 rounded-xl cursor-pointer transition-all flex flex-col justify-between min-h-[145px] ${
                     isSelected
-                      ? "border-2 border-[#d4af37] bg-[#1a1815] shadow-xl shadow-amber-950/30"
+                      ? "border-2 border-[#FFC629] bg-[#242018] shadow-lg"
                       : isCurrentPlan
-                      ? "border border-emerald-500/50 bg-[#121c15]"
+                      ? "border border-emerald-500/50 bg-[#17211a]"
                       : isAlreadyIncluded
-                      ? "border border-zinc-800/60 bg-[#111116] opacity-75"
-                      : "border border-zinc-800 bg-[#14141a] hover:border-zinc-700"
+                      ? "border border-[#2e2c28] bg-[#161513] opacity-75"
+                      : "border border-[#35322d] bg-[#22201d] hover:border-[#4a453e]"
                   }`}
                 >
                   {/* Top Badge & Checkmark */}
                   <div className="flex items-start justify-between min-h-[18px]">
                     {isCurrentPlan ? (
-                      <span className="text-[10px] font-extrabold text-emerald-400 flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         Current
                       </span>
                     ) : isAlreadyIncluded ? (
-                      <span className="text-[10px] font-bold text-zinc-500">
+                      <span className="text-[10px] font-semibold text-[#959088]">
                         Included
                       </span>
                     ) : isUpgrade ? (
-                      <span className="text-[11px] font-extrabold text-[#d4af37]">
+                      <span className="text-[11px] font-bold text-[#FFC629]">
                         {pkg.badge || "Upgrade"}
                       </span>
                     ) : (
-                      <span className="text-[11px] font-extrabold text-[#d4af37]">
+                      <span className="text-[11px] font-bold text-[#FFC629]">
                         {pkg.badge}
                       </span>
                     )}
@@ -503,7 +503,7 @@ export default function PlansPage() {
                         <Check className="w-4 h-4 stroke-[3]" />
                       </div>
                     ) : isSelected ? (
-                      <div className="text-[#d4af37]">
+                      <div className="text-[#FFC629]">
                         <Check className="w-4 h-4 stroke-[3]" />
                       </div>
                     ) : null}
@@ -511,14 +511,14 @@ export default function PlansPage() {
 
                   {/* Title */}
                   <div className="py-2">
-                    <h3 className="text-lg font-black text-white tracking-tight leading-none">
+                    <h3 className="text-lg font-bold text-[#F5F4F2] tracking-tight leading-none">
                       {pkg.title}
                     </h3>
                   </div>
 
                   {/* Subtitle / Price rate */}
                   <div>
-                    <span className="text-xs font-bold text-zinc-300">
+                    <span className="text-xs font-semibold text-[#C9C6C1]">
                       {isCurrentPlan ? "Active" : isAlreadyIncluded ? "Unlocked" : pkg.subtitle}
                     </span>
                   </div>
@@ -527,14 +527,14 @@ export default function PlansPage() {
             })}
           </div>
 
-          {/* Dots Indicator (Matches Screenshot) */}
+          {/* Dots Indicator */}
           <div className="flex items-center justify-center gap-1.5 pt-1">
             {planPackages.map((pkg) => (
               <div
                 key={pkg.code}
                 onClick={() => setSelectedPlanCode(pkg.code)}
-                className={`w-1.5 h-1.5 rounded-full cursor-pointer transition-all ${
-                  selectedPlanCode === pkg.code ? "bg-white w-2" : "bg-zinc-600"
+                className={`h-1.5 rounded-full cursor-pointer transition-all ${
+                  selectedPlanCode === pkg.code ? "bg-[#FFC629] w-3" : "bg-[#4a453e] w-1.5"
                 }`}
               />
             ))}
@@ -544,9 +544,9 @@ export default function PlansPage() {
         {/* 4. INCLUDED FEATURES CARD (Dynamic based on selected plan) */}
         <div className="relative pt-3">
           {/* Card Container */}
-          <div className="relative rounded-3xl bg-[#14141c] border border-zinc-800/90 p-5 pt-7 space-y-4 shadow-xl">
-            {/* Pill Header attached to top of card */}
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#1e1e28] border border-zinc-700 text-amber-300 text-xs font-extrabold shadow whitespace-nowrap">
+          <div className="relative rounded-xl bg-[#22201d] border border-[#35322d] p-5 pt-7 space-y-4 shadow-md">
+            {/* Header Tab attached to top of card */}
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-md bg-[#2a2723] border border-[#3a3630] text-[#FFC629] text-xs font-bold shadow-sm whitespace-nowrap">
               {activePlanDetails.pillTitle}
             </div>
 
@@ -558,11 +558,11 @@ export default function PlansPage() {
                     <Check className="w-5 h-5 stroke-[2.5]" />
                   </div>
                   <div className="space-y-0.5">
-                    <h4 className="text-sm font-bold text-white leading-tight">
+                    <h4 className="text-sm font-semibold text-[#F5F4F2] leading-tight">
                       {feat.title}
                     </h4>
                     {feat.desc && (
-                      <p className="text-xs text-zinc-400 leading-relaxed font-normal">
+                      <p className="text-xs text-[#A8A39B] leading-relaxed font-normal">
                         {feat.desc}
                       </p>
                     )}
@@ -576,41 +576,41 @@ export default function PlansPage() {
 
       {/* 5. BOTTOM BAR / ACTIVE VIP STATUS CARD */}
       {currentRank >= 3 ? (
-        <div className="fixed bottom-16 inset-x-0 z-40 bg-[#0d0d12]/95 backdrop-blur-md max-w-md mx-auto px-5 py-3 border-t border-amber-500/30">
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#1a1714] via-[#261f14] to-[#1a1714] border border-amber-500/40 flex items-center justify-between shadow-xl shadow-amber-950/20">
+        <div className="fixed bottom-16 inset-x-0 z-40 bg-[#161513]/95 backdrop-blur-md max-w-md mx-auto px-5 py-3 border-t border-amber-500/30">
+          <div className="p-3.5 rounded-xl bg-[#242018] border border-amber-500/40 flex items-center justify-between shadow-lg">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#D4AF37] to-[#FFC629] flex items-center justify-center text-black font-black shadow-md">
+              <div className="w-10 h-10 rounded-lg bg-[#FFC629] flex items-center justify-center text-[#121110] font-bold shadow-sm">
                 <Crown className="w-5 h-5 fill-current" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm text-[#FFC629]">VIP PRO Member</span>
-                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Active</span>
+                  <span className="font-bold text-sm text-[#FFC629]">VIP PRO Member</span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">Active</span>
                 </div>
-                <p className="text-[11px] text-zinc-400">All exclusive privileges & events unlocked</p>
+                <p className="text-[11px] text-[#A8A39B]">All exclusive privileges & events unlocked</p>
               </div>
             </div>
             {subscription?.daysRemaining !== undefined && (
-              <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
+              <span className="text-[11px] font-semibold text-[#FFC629] bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/25">
                 {subscription.daysRemaining}d left
               </span>
             )}
           </div>
         </div>
       ) : (
-        <div className="fixed bottom-16 inset-x-0 z-40 bg-gradient-to-t from-black via-[#0d0d12]/95 to-[#0d0d12]/90 backdrop-blur-md max-w-md mx-auto px-5 pt-2 pb-2.5 border-t border-zinc-900/80 space-y-2">
+        <div className="fixed bottom-16 inset-x-0 z-40 bg-[#161513]/95 backdrop-blur-md max-w-md mx-auto px-5 pt-2.5 pb-3 border-t border-[#2e2c28] space-y-2">
           {/* Fine Print Legal Text */}
-          <p className="text-[10px] text-zinc-400 leading-tight">
+          <p className="text-[10px] text-[#A8A39B] leading-tight">
             One-time payment for {selectedPlanCode === "PRO_499" ? "30" : selectedPlanCode === "TIER_49" ? "7" : "15"} days (incl. applicable taxes; Origin: India). No hidden auto-renewals. Agree to our{" "}
-            <Link href="/terms" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+            <Link href="/terms" className="underline font-semibold text-[#E5E2DC] hover:text-[#FFC629]">
               Terms
             </Link>
             ,{" "}
-            <Link href="/privacy" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+            <Link href="/privacy" className="underline font-semibold text-[#E5E2DC] hover:text-[#FFC629]">
               Privacy
             </Link>{" "}
             &amp;{" "}
-            <Link href="/refund" className="underline font-semibold text-zinc-200 hover:text-[#FFC629]">
+            <Link href="/refund" className="underline font-semibold text-[#E5E2DC] hover:text-[#FFC629]">
               Refund Policy
             </Link>
             .
@@ -618,7 +618,7 @@ export default function PlansPage() {
 
           {/* Continue / Upgrade / Active Button */}
           {selectedRank <= currentRank ? (
-            <div className="w-full py-3.5 rounded-full bg-zinc-800 text-zinc-300 font-bold text-sm text-center border border-zinc-700 flex items-center justify-center gap-2">
+            <div className="w-full py-3.5 rounded-lg bg-[#22201d] text-[#C9C6C1] font-semibold text-sm text-center border border-[#35322d] flex items-center justify-center gap-2">
               <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
               <span>
                 {selectedRank === currentRank ? "Current Plan Active" : "Already Included in Current Plan"}
@@ -630,10 +630,10 @@ export default function PlansPage() {
               type="button"
               onClick={handleExecutePayment}
               disabled={isProcessing}
-              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FFC629] to-[#F59E0B] hover:brightness-105 text-black font-black text-sm tracking-tight transition active:scale-[0.98] shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="w-full py-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-sm tracking-tight transition active:scale-[0.98] shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {isProcessing ? (
-                <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-[#121110] border-t-transparent rounded-full animate-spin" />
               ) : (
                 <span>
                   {currentRank > 0 ? "Upgrade to " : "Continue - "}

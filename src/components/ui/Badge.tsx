@@ -19,16 +19,16 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variantClasses = {
-    primary: "bg-[#FFC629]/15 text-[#FFC629] border border-[#FFC629]/35 font-bold",
-    pro: "bg-gradient-to-r from-[#D4AF37] via-[#F59E0B] to-[#FFC629] text-black font-black shadow-sm",
-    verified: "bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30",
-    neutral: "bg-[#181822] text-[#9e9ea8] border border-[#262634]",
+    primary: "bg-[#FFC629]/15 text-[#FFC629] border border-[#FFC629]/35 font-semibold",
+    pro: "bg-[#FFC629] text-[#121110] font-bold shadow-xs",
+    verified: "bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 font-semibold",
+    neutral: "bg-[#22201d] text-[#C9C6C1] border border-[#322f2b]",
     danger: "bg-red-500/15 text-red-400 border border-red-500/30",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium select-none ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-md font-medium select-none ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
     >
       {children}
     </span>
