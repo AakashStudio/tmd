@@ -432,34 +432,34 @@ export default function MapPage() {
   return (
     <div className="min-h-screen bg-[#121110] flex flex-col items-center justify-start py-0 sm:py-6 px-0 sm:px-4 w-full box-border">
       <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] sm:rounded-2xl border-x-0 sm:border border-[#2e2c28] shadow-xl relative box-border flex flex-col pb-24">
-        {/* Top Header — Stuck/Sticky at Top */}
-        <header className="px-5 py-3 border-b border-[#2e2c28] flex items-center justify-between sticky top-0 bg-[#191816]/95 backdrop-blur-md z-40 sm:rounded-t-2xl">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#FFC629]">
+        {/* Top Header — Spacious Sticky Top */}
+        <header className="px-5 py-4 border-b border-[#2e2c28] flex items-center justify-between sticky top-0 bg-[#191816]/95 backdrop-blur-md z-40 sm:rounded-t-2xl">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#FFC629]">
               <MapPin className="w-4 h-4 stroke-[2.2]" />
             </div>
-            <div>
-              <h1 className="font-bold text-sm tracking-tight text-[#F5F4F2]">Events Map</h1>
-              <span className="text-[10px] text-[#A8A39B]">Curated Singles Dates</span>
+            <div className="space-y-0.5">
+              <h1 className="font-bold text-base tracking-tight text-[#F5F4F2]">Events &amp; Mixers</h1>
+              <span className="text-[11px] text-[#A8A39B] block">Curated Singles Dates</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleHostClick}
-            className="py-1.5 px-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] active:scale-95 text-[#121110] text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+            className="py-2 px-4 rounded-full bg-[#FFC629] hover:bg-[#ffcf47] active:scale-95 text-[#121110] text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" /> Host Event
           </button>
         </header>
 
       {/* Category Filter Chips */}
-      <div className="px-5 py-2.5 flex gap-2 overflow-x-auto scrollbar-none border-b border-[#2e2c28] bg-[#191816]">
+      <div className="px-5 py-3.5 flex gap-2.5 overflow-x-auto scrollbar-none border-b border-[#2e2c28] bg-[#191816]">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
-            className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
               selectedCategory === cat
                 ? "bg-[#FFC629] text-[#121110] font-bold border border-[#FFC629]"
                 : "bg-[#22201d] text-[#A8A39B] hover:text-[#F5F4F2] border border-[#35322d] hover:border-[#FFC629]/40"
@@ -471,12 +471,12 @@ export default function MapPage() {
       </div>
 
       {/* View Switcher Bar */}
-      <div className="px-4 py-2 flex items-center justify-between gap-2 border-b border-[#2e2c28] bg-[#161513] overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1 bg-[#22201d] p-1 rounded-lg border border-[#35322d] text-[11px] shrink-0">
+      <div className="px-5 py-3 flex items-center justify-between gap-3 border-b border-[#2e2c28] bg-[#161513] overflow-x-auto scrollbar-none">
+        <div className="flex items-center gap-1.5 bg-[#22201d] p-1 rounded-xl border border-[#35322d] text-xs shrink-0">
           <button
             type="button"
             onClick={() => setViewMode("map")}
-            className={`px-2.5 py-1 rounded-md font-bold flex items-center gap-1 whitespace-nowrap transition ${
+            className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
               viewMode === "map"
                 ? "bg-[#FFC629] text-[#121110] shadow-sm"
                 : "text-[#A8A39B] hover:text-[#F5F4F2]"
@@ -487,7 +487,7 @@ export default function MapPage() {
           <button
             type="button"
             onClick={() => setViewMode("list")}
-            className={`px-2.5 py-1 rounded-md font-bold flex items-center gap-1 whitespace-nowrap transition ${
+            className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
               viewMode === "list"
                 ? "bg-[#FFC629] text-[#121110] shadow-sm"
                 : "text-[#A8A39B] hover:text-[#F5F4F2]"
@@ -498,7 +498,7 @@ export default function MapPage() {
           <button
             type="button"
             onClick={() => setViewMode("my")}
-            className={`px-2.5 py-1 rounded-md font-bold flex items-center gap-1 whitespace-nowrap transition ${
+            className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
               viewMode === "my"
                 ? "bg-[#FFC629] text-[#121110] shadow-sm"
                 : "text-[#A8A39B] hover:text-[#F5F4F2]"
@@ -515,7 +515,7 @@ export default function MapPage() {
       </div>
 
       {/* Main Content Area */}
-      <main className="flex-1 px-5 py-4 space-y-4">
+      <main className="flex-1 px-5 py-6 space-y-6">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <div className="w-8 h-8 rounded-full border-2 border-[#FFC629] border-t-transparent animate-spin" />
@@ -523,12 +523,12 @@ export default function MapPage() {
           </div>
         ) : viewMode === "my" ? (
           /* MY HOSTED & PARTICIPATING EVENTS VIEW */
-          <div className="space-y-5">
+          <div className="space-y-6">
             {myEvents.length === 0 ? (
-              <div className="rounded-xl bg-[#22201d] border border-[#35322d] p-8 text-center space-y-3">
+              <div className="rounded-2xl bg-[#22201d] border border-[#35322d] p-8 text-center space-y-3">
                 <Ticket className="w-8 h-8 text-[#FFC629] mx-auto" />
                 <h3 className="font-bold text-[#F5F4F2] text-sm">No Hosted or Joined Events Yet</h3>
-                <p className="text-xs text-[#A8A39B]">
+                <p className="text-xs text-[#A8A39B] leading-relaxed">
                   Events you host, RSVP to, or buy passes for will appear here (both upcoming and past).
                 </p>
               </div>
@@ -540,7 +540,7 @@ export default function MapPage() {
                   const nowTs = Date.now();
                   return (
                     <>
-                      <div className="space-y-2.5">
+                      <div className="space-y-4">
                         <h3 className="text-xs font-bold text-[#FFC629] uppercase tracking-wider flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5" /> Hosted By You ({hosted.length})
                         </h3>
@@ -588,7 +588,7 @@ export default function MapPage() {
                         )}
                       </div>
 
-                      <div className="space-y-2.5">
+                      <div className="space-y-4 pt-2">
                         <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                           <Ticket className="w-3.5 h-3.5" /> Participating &amp; Past Events ({participating.length})
                         </h3>
@@ -1008,7 +1008,7 @@ export default function MapPage() {
             return (
               <Card
                 key={event.id}
-                className="overflow-hidden border-[#35322d] bg-[#22201d] hover:border-[#FFC629]/45 transition space-y-3 rounded-xl shadow-md"
+                className="overflow-hidden border-[#35322d] bg-[#22201d] hover:border-[#FFC629]/45 transition rounded-2xl shadow-md"
               >
                 {/* Event Image Banner */}
                 <div className="relative h-44 w-full bg-[#191816]">
@@ -1067,8 +1067,8 @@ export default function MapPage() {
                 </div>
 
                 {/* Details Body */}
-                <div className="p-4 pt-1 space-y-3">
-                  <div className="space-y-1.5 text-xs text-[#C9C6C1]">
+                <div className="p-5 space-y-4">
+                  <div className="space-y-2.5 text-xs text-[#C9C6C1]">
                     {/* Time */}
                     <div className="flex items-center gap-2 text-[#C9C6C1] font-medium">
                       <Calendar className="w-4 h-4 text-[#FFC629] shrink-0" />

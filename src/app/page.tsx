@@ -181,12 +181,12 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setIsLocationModalOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/45 text-xs font-semibold text-[#E5E2DC] transition active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#22201d] border border-[#FFC629]/45 hover:border-[#FFC629] text-xs font-semibold text-[#F5F4F2] transition active:scale-95 cursor-pointer"
             title="Change Discovery Location"
           >
-            <MapPin className="w-3 h-3 text-[#FFC629]" />
-            <span className="max-w-[100px] truncate">{profile.city || "Select City"}</span>
-            <ChevronDown className="w-3 h-3 text-[#959088]" />
+            <MapPin className="w-3.5 h-3.5 text-[#FFC629] shrink-0" />
+            <span className="max-w-[125px] truncate">{profile.city || "Select City"}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#FFC629] shrink-0" />
           </button>
         </div>
         <div className="flex items-center gap-2">

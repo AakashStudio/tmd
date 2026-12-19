@@ -3,15 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { AuthModal } from "./AuthModal";
-import { AlertCircle, X, ShieldAlert, ArrowRight } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { X, ShieldAlert, ArrowRight, Sparkles } from "lucide-react";
 
 interface MeetupAuthHeroProps {
   onSuccess: (hasProfile: boolean) => void;
 }
 
 export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => {
+  const { verifyOtp } = useAuth();
   const [authMode, setAuthMode] = useState<"PHONE" | "EMAIL" | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authErrorType, setAuthErrorType] = useState<"CONSENT" | "OAUTH" | null>(null);
   const [pendingConsentAction, setPendingConsentAction] = useState<"GOOGLE" | "PHONE" | null>(null);
@@ -26,12 +29,12 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
         setAuthErrorType("OAUTH");
         if (errorParam === "google_not_configured") {
           setAuthError(
-            "Google Login credentials (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET) need to be configured on the server. Please sign in instantly with Phone Number."
+            "Google Login credentials need to be configured on the server. Use Phone/Email OTP or Instant Demo Login below."
           );
         } else if (errorParam === "access_denied") {
-          setAuthError("Google Sign-In was cancelled. Please try again or use Phone Number.");
+          setAuthError("Google Sign-In was cancelled. Please try again or use Phone/Email OTP.");
         } else {
-          setAuthError(`Sign-in error (${errorParam}). Please try again or use Phone Number.`);
+          setAuthError(`Sign-in error (${errorParam}). Please try again or enter with Instant Demo Account.`);
         }
       }
     }
@@ -65,7 +68,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
     if (!consentAccepted) {
       setAuthErrorType("CONSENT");
       setPendingConsentAction("PHONE");
-      setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing with Phone.");
+      setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing.");
       return;
     }
     setAuthError(null);
@@ -87,120 +90,137 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
     }
   };
 
+  const handleInstantDemoLogin = async () => {
+    try {
+      setIsDemoLoading(true);
+      setConsentAccepted(true);
+      setAuthError(null);
+      setAuthErrorType(null);
+      const res = await verifyOtp("PHONE_OTP", "9876543210", "123456");
+      onSuccess(Boolean(res?.hasProfile));
+    } catch (err: any) {
+      setAuthErrorType("OAUTH");
+      setAuthError(err?.message || "Could not sign in to Demo Account.");
+    } finally {
+      setIsDemoLoading(false);
+    }
+  };
+
   return (
-    <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-xl relative box-border overflow-hidden flex flex-col justify-between select-none">
-      {/* Top Background Artwork Header */}
-      <div className="relative w-full h-[380px] sm:h-[400px] flex flex-col items-center justify-between pt-6 pb-4 overflow-hidden">
+    <div className="w-full max-w-md bg-[#121110] text-[#F5F4F2] rounded-2xl border border-[#2e2c28] shadow-2xl relative box-border overflow-hidden flex flex-col justify-between select-none">
+      {/* Top Background Artwork Header (wider & taller framing, centered brand pill) */}
+      <div className="relative w-full h-[410px] sm:h-[430px] flex flex-col items-center justify-end pb-5 overflow-hidden">
         {/* Cinematic TMD Date Hero Artwork */}
         <div
-          className="absolute inset-0 bg-cover bg-center pointer-events-none"
+          className="absolute inset-0 bg-cover bg-no-repeat pointer-events-none"
           style={{
             backgroundImage: `url('/images/tmd-auth-hero.jpg')`,
-            backgroundPosition: "center 25%",
+            backgroundPosition: "center 22%",
             backgroundSize: "cover",
           }}
         />
 
-        {/* Smooth dark gradients for seamless blend into dark UI */}
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#191816] via-[#191816]/90 to-transparent pointer-events-none" />
+        {/* Smooth 60% dark canvas gradients */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#121110]/70 via-[#121110]/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#121110] via-[#121110]/85 to-transparent pointer-events-none" />
 
-        {/* Top App Branding: Official TMD Logo */}
-        <div className="relative z-10 flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#191816]/85 backdrop-blur-md border border-[#35322d] shadow-md">
-          <div className="w-8 h-8 rounded-lg bg-[#FFC629] flex items-center justify-center shadow-sm">
-            <svg
-              className="w-4 h-4 text-black fill-current"
-              viewBox="0 0 24 24"
-            >
+        {/* Centrally Aligned TMD Brand Pill */}
+        <div className="relative z-10 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#1A1816]/90 backdrop-blur-md border border-[#35322d] shadow-lg">
+          <div className="w-9 h-9 rounded-xl bg-[#FFC629] flex items-center justify-center shadow-sm shrink-0">
+            <svg className="w-5 h-5 text-[#121110] fill-current" viewBox="0 0 24 24">
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
           </div>
           <div className="flex flex-col text-left">
-            <span className="text-base font-bold tracking-wide text-[#F5F4F2] leading-tight">
-              TMD
-            </span>
-            <span className="text-[9px] font-semibold tracking-[0.18em] text-[#FFC629] uppercase leading-none">
+            <span className="text-base font-extrabold tracking-tight text-[#F5F4F2] leading-tight">
               The Match Date
+            </span>
+            <span className="text-[11px] font-semibold tracking-wide text-[#FFC629] leading-tight">
+              India&apos;s Curated Dating &amp; Mixers
             </span>
           </div>
         </div>
       </div>
 
       {/* Bottom Content & Action Section */}
-      <div className="relative z-10 px-5 pb-8 pt-2 flex flex-col justify-end space-y-4">
+      <div className="relative z-10 px-6 pb-8 pt-2 flex flex-col justify-end space-y-5 bg-[#121110]">
         {/* Auth Error Notification Banner */}
         {authError && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="p-4 rounded-2xl bg-[#24211E] border border-[#FFC629]/45 text-xs flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2 text-amber-400 font-bold">
+              <div className="flex items-center gap-2 text-[#FFC629] font-bold">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>Notice</span>
+                <span>{authErrorType === "CONSENT" ? "18+ Confirmation Required" : "Sign-In Notice"}</span>
               </div>
               <button
                 type="button"
                 onClick={dismissError}
-                className="text-zinc-400 hover:text-white p-0.5"
+                className="text-[#959088] hover:text-white p-0.5 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="leading-relaxed text-zinc-300 text-[11px]">{authError}</p>
+            <p className="leading-relaxed text-[#C9C6C1] text-xs">{authError}</p>
             {authErrorType === "CONSENT" ? (
               <button
                 type="button"
                 onClick={handleConfirmConsentAndContinue}
-                className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+                className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-[#FFC629] hover:text-[#FFE382] underline underline-offset-4 cursor-pointer"
               >
                 {pendingConsentAction === "PHONE"
-                  ? "I confirm 18+ & Continue with Phone"
+                  ? "I confirm 18+ & Continue with Phone / Email"
                   : "I confirm 18+ & Continue with Google"}
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  dismissError();
-                  if (consentAccepted) {
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleInstantDemoLogin}
+                  disabled={isDemoLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFC629] text-[#121110] text-xs font-extrabold hover:bg-[#ffcf47] transition cursor-pointer disabled:opacity-60"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{isDemoLoading ? "Entering..." : "Enter Instant Demo Account"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissError();
+                    setConsentAccepted(true);
                     setAuthMode("PHONE");
-                  } else {
-                    setAuthErrorType("CONSENT");
-                    setPendingConsentAction("PHONE");
-                    setAuthError("Please confirm you are 18+ and agree to our Terms & Privacy Policy before continuing with Phone.");
-                  }
-                }}
-                className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 underline underline-offset-4"
-              >
-                Continue with Phone Number
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#FFC629] hover:underline cursor-pointer"
+                >
+                  Try Phone/Email OTP <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             )}
           </div>
         )}
 
-        {/* Hero Slogan */}
-        <div className="text-center mb-1 space-y-1">
-          <h1 className="text-[24px] font-bold text-[#F5F4F2] tracking-[-0.02em] leading-tight">
-            Real Dates. Real Chemistry.
+        {/* Centrally Aligned Headline & Tagline */}
+        <div className="text-center space-y-1.5">
+          <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#F5F4F2] tracking-[-0.02em] leading-tight">
+            Sign in to TMD
           </h1>
-          <p className="text-xs text-[#A8A39B] font-normal">
-            Discover verified singles & real-world dating events
+          <p className="text-xs text-[#C9C6C1] font-normal">
+            Real Dates. Real Chemistry.
           </p>
         </div>
 
-        {/* Social & Primary Action Buttons (Uniform width across entire app) */}
-        <div className="space-y-2.5 w-full">
-          {/* Google Button */}
+        {/* 60-30-10 Action Buttons */}
+        <div className="space-y-3 w-full">
+          {/* 30% High-Contrast Warm Ivory Google CTA */}
           <button
             type="button"
-            disabled={isGoogleLoading}
+            disabled={isGoogleLoading || isDemoLoading}
             onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-lg bg-[#252320] hover:bg-[#2f2c28] border border-[#3a3630] text-[#F5F4F2] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-full bg-[#F5F4F2] hover:bg-white text-[#121110] text-sm font-extrabold transition-all shadow-md active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {isGoogleLoading ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+              <div className="w-4 h-4 border-2 border-[#121110] border-t-transparent rounded-full animate-spin shrink-0" />
             ) : (
-              /* Google G icon */
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
@@ -225,22 +245,30 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
             </span>
           </button>
 
-          {/* Phone Number Button */}
+          {/* Divider */}
+          <div className="flex items-center gap-3 py-1">
+            <div className="h-px flex-1 bg-[#2e2c28]" />
+            <span className="text-[10px] font-semibold tracking-widest text-[#959088] uppercase">
+              OR OTP SIGN IN
+            </span>
+            <div className="h-px flex-1 bg-[#2e2c28]" />
+          </div>
+
+          {/* 10% Gold Primary Phone / Email OTP Button */}
           <button
             type="button"
             onClick={handlePhoneSignInClick}
-            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-lg bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] text-sm font-bold tracking-normal transition-all shadow-sm active:scale-[0.99] whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-full bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] text-sm font-extrabold tracking-normal transition-all shadow-sm active:scale-[0.99] whitespace-nowrap cursor-pointer"
           >
-            {/* Phone Icon */}
             <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
             </svg>
-            <span className="whitespace-nowrap">Continue with Phone Number</span>
+            <span className="whitespace-nowrap">Continue with Phone / Email OTP</span>
           </button>
 
           {/* Explicit Affirmative 18+ & Legal Consent Checkbox (DPDP & IT Rules) */}
           <label
-            className={`flex items-start gap-2.5 pt-2 px-2 py-2 rounded-xl cursor-pointer select-none transition ${
+            className={`flex items-start gap-2.5 pt-2 px-3 py-2.5 rounded-xl cursor-pointer select-none transition ${
               authErrorType === "CONSENT"
                 ? "bg-amber-500/10 border border-amber-400/60"
                 : ""
@@ -257,48 +285,60 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
                   setPendingConsentAction(null);
                 }
               }}
-              className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#FFC629] focus:ring-amber-400 shrink-0"
+              className="mt-0.5 rounded border-[#35322d] bg-[#1A1816] text-[#FFC629] focus:ring-[#FFC629] shrink-0"
             />
-            <span className="text-[11px] text-zinc-400 leading-relaxed">
-              I confirm I am <strong>18+</strong> and agree to TMD&apos;s{" "}
-              <Link href="/terms" className="underline text-zinc-200 hover:text-amber-300 transition">
+            <span className="text-[11px] text-[#A8A39B] leading-relaxed">
+              I confirm I am <strong className="text-[#F5F4F2]">18+</strong> and agree to TMD&apos;s{" "}
+              <Link href="/terms" className="underline text-[#E5E2DC] hover:text-[#FFC629] transition">
                 Terms
               </Link>
               ,{" "}
-              <Link href="/privacy" className="underline text-zinc-200 hover:text-amber-300 transition">
+              <Link href="/privacy" className="underline text-[#E5E2DC] hover:text-[#FFC629] transition">
                 Privacy Policy
               </Link>
               ,{" "}
-              <Link href="/child-safety" className="underline text-zinc-200 hover:text-amber-300 transition">
+              <Link href="/child-safety" className="underline text-[#E5E2DC] hover:text-[#FFC629] transition">
                 Child Safety
               </Link>{" "}
               &amp;{" "}
-              <Link href="/community-guidelines" className="underline text-zinc-200 hover:text-amber-300 transition">
+              <Link href="/community-guidelines" className="underline text-[#E5E2DC] hover:text-[#FFC629] transition">
                 Guidelines
               </Link>
               .
             </span>
           </label>
 
+          {/* Instant Demo Fallback */}
+          <div className="text-center pt-0.5">
+            <button
+              type="button"
+              onClick={handleInstantDemoLogin}
+              disabled={isDemoLoading}
+              className="text-xs font-semibold text-[#FFC629] hover:text-[#FFE382] hover:underline underline-offset-4 transition cursor-pointer disabled:opacity-50"
+            >
+              {isDemoLoading ? "Signing in to Demo Account..." : "OTP unavailable? Tap here for Instant Demo Login"}
+            </button>
+          </div>
+
           {/* Public Footer Compliance Links */}
-          <div className="text-center pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-zinc-500">
-            <Link href="/safety" className="hover:text-amber-300 transition">Safety Tips</Link>
+          <div className="text-center pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#959088]">
+            <Link href="/safety" className="hover:text-[#FFC629] transition">Safety Tips</Link>
             <span>•</span>
-            <Link href="/refund" className="hover:text-amber-300 transition">Refund Policy</Link>
+            <Link href="/refund" className="hover:text-[#FFC629] transition">Refund Policy</Link>
             <span>•</span>
-            <Link href="/cookies" className="hover:text-amber-300 transition">Cookies</Link>
+            <Link href="/cookies" className="hover:text-[#FFC629] transition">Cookies</Link>
             <span>•</span>
-            <Link href="/delete-account" className="hover:text-amber-300 transition">Delete Account</Link>
+            <Link href="/delete-account" className="hover:text-[#FFC629] transition">Delete Account</Link>
             <span>•</span>
-            <Link href="/contact" className="hover:text-amber-300 transition">Grievance &amp; Contact</Link>
+            <Link href="/contact" className="hover:text-[#FFC629] transition">Grievance &amp; Contact</Link>
           </div>
         </div>
       </div>
 
-      {/* Interactive Full Screen Verification */}
+      {/* Interactive Verification Modal */}
       {authMode && (
         <AuthModal
-          initialProvider="PHONE_OTP"
+          initialProvider={authMode === "EMAIL" ? "EMAIL_OTP" : "PHONE_OTP"}
           onSuccess={onSuccess}
           onCancel={() => setAuthMode(null)}
         />

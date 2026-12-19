@@ -599,7 +599,7 @@ export default function ProfileHubPage() {
       </div>
 
       {/* ================= 3. PROFILE CONTENT ================= */}
-      <div className="px-5 space-y-4">
+      <div className="px-5 space-y-5">
         {/* Voice Note Missing Incomplete Notification Banner */}
         {!profile.voicePromptUrl && (
           <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 animate-in fade-in duration-300">
@@ -622,57 +622,80 @@ export default function ProfileHubPage() {
           </div>
         )}
 
-        {/* ================= MY BASICS ================= */}
-        <div className="space-y-1.5 pt-1">
+        {/* ================= MY BASICS & FULL DETAILS CARD ================= */}
+        <div className="rounded-2xl bg-[#22201d] border border-[#35322d] p-4 space-y-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#A8A39B]">My Basics</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FFC629]">About &amp; Details</span>
             <Link
               href="/settings/edit-profile"
-              className="text-xs font-semibold text-[#FFC629] hover:underline"
+              className="text-xs font-bold text-[#FFC629] hover:underline"
             >
-              Edit all
+              Edit all →
             </Link>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#E5E2DC]">
+          <p className="text-xs text-[#E5E2DC] leading-relaxed">
+            {profile.bio || "Add a short bio in Edit Profile so matches get your vibe."}
+          </p>
+          <div className="pt-2.5 border-t border-[#322f2b] grid grid-cols-2 gap-3 text-xs">
             <button
               type="button"
               onClick={() => openQuickEdit("LIVING_IN")}
-              className="px-3 py-1.5 rounded-md bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/45 whitespace-nowrap flex items-center gap-1.5 transition active:scale-95"
+              className="p-3 rounded-xl bg-[#191816] border border-[#2e2c28] hover:border-[#FFC629]/45 text-left transition cursor-pointer"
             >
-              <span>🏠 Living in</span>
-              <span className="text-[#FFC629] truncate max-w-[140px]">
+              <span className="text-[10px] text-[#959088] block">🏠 Living In</span>
+              <span className="font-semibold text-[#F5F4F2] truncate block mt-0.5">
                 {profile.city
                   ? `${profile.city}${profile.country && profile.country !== "India" ? `, ${profile.country}` : ""}`
-                  : "+ Add"}
+                  : "+ Add City"}
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => openQuickEdit("HEIGHT")}
-              className="px-3 py-1.5 rounded-md bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/45 whitespace-nowrap flex items-center gap-1.5 transition active:scale-95"
-            >
-              <span>📏 Height</span>
-              <span className="text-[#FFC629]">{profile.height ? `${profile.height} cm` : "+ Add"}</span>
-            </button>
-
             <button
               type="button"
               onClick={() => openQuickEdit("JOB")}
-              className="px-3 py-1.5 rounded-md bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/45 whitespace-nowrap flex items-center gap-1.5 transition active:scale-95"
+              className="p-3 rounded-xl bg-[#191816] border border-[#2e2c28] hover:border-[#FFC629]/45 text-left transition cursor-pointer"
             >
-              <span>💼 Work</span>
-              <span className="text-[#FFC629]">{profile.profession || "+ Add"}</span>
+              <span className="text-[10px] text-[#959088] block">💼 Profession</span>
+              <span className="font-semibold text-[#F5F4F2] truncate block mt-0.5">
+                {profile.profession || "+ Add Work"}
+              </span>
             </button>
-
             <button
               type="button"
               onClick={() => openQuickEdit("EDUCATION")}
-              className="px-3 py-1.5 rounded-md bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/45 whitespace-nowrap flex items-center gap-1.5 transition active:scale-95"
+              className="p-3 rounded-xl bg-[#191816] border border-[#2e2c28] hover:border-[#FFC629]/45 text-left transition cursor-pointer"
             >
-              <span>🎓 Education</span>
-              <span className="text-[#FFC629]">{profile.education || "+ Add"}</span>
+              <span className="text-[10px] text-[#959088] block">🎓 Education</span>
+              <span className="font-semibold text-[#F5F4F2] truncate block mt-0.5">
+                {profile.education || "+ Add Education"}
+              </span>
             </button>
+            <button
+              type="button"
+              onClick={() => openQuickEdit("HEIGHT")}
+              className="p-3 rounded-xl bg-[#191816] border border-[#2e2c28] hover:border-[#FFC629]/45 text-left transition cursor-pointer"
+            >
+              <span className="text-[10px] text-[#959088] block">📏 Height</span>
+              <span className="font-semibold text-[#F5F4F2] truncate block mt-0.5">
+                {profile.height ? `${profile.height} cm` : "+ Add Height"}
+              </span>
+            </button>
+          </div>
+          <div className="pt-2 border-t border-[#322f2b] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A8A39B]">
+            <span>
+              Looking for:{" "}
+              <strong className="text-[#F5F4F2]">
+                {profile.relationshipIntention === "LONG_TERM"
+                  ? "Long-Term"
+                  : profile.relationshipIntention === "SHORT_TERM_CASUAL"
+                  ? "Casual"
+                  : profile.relationshipIntention === "FRIENDSHIP"
+                  ? "Friendship"
+                  : "Figuring It Out"}
+              </strong>
+            </span>
+            <span>
+              Account: <strong className="text-[#F5F4F2]">{user.phone || user.email || "Verified"}</strong>
+            </span>
           </div>
         </div>
 
@@ -984,6 +1007,93 @@ export default function ProfileHubPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* ================= 7. VERIFICATION, SAFETY & ACCOUNT CONTROLS (NO CLIPPING) ================= */}
+        <div className="rounded-2xl bg-[#22201d] border border-[#35322d] divide-y divide-[#322f2b] overflow-hidden">
+          {!user.isVerified && (
+            <Link
+              href="/settings/verification"
+              className="flex items-center justify-between gap-3 px-4 py-4 min-h-[60px] hover:bg-[#2a2723] transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#FFC629] text-[#121110] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-sm font-bold text-[#FFC629] leading-snug">
+                    Verify Selfie (Get Verified Badge)
+                  </span>
+                  <span className="block text-[11px] text-[#A8A39B] leading-snug">
+                    Quick liveness check to boost profile trust
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#959088] shrink-0" />
+            </Link>
+          )}
+
+          <Link
+            href="/community-guidelines"
+            className="flex items-center justify-between gap-3 px-4 py-4 min-h-[60px] hover:bg-[#2a2723] transition"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#191816] border border-[#35322d] text-[#FFC629] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-sm font-bold text-[#F5F4F2] leading-snug">
+                  Safety, Privacy &amp; Community Guidelines
+                </span>
+                <span className="block text-[11px] text-[#A8A39B] leading-snug">
+                  18+ community standards, reporting &amp; privacy controls
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#959088] shrink-0" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsSettingsDrawerOpen(true)}
+            className="w-full flex items-center justify-between gap-3 px-4 py-4 min-h-[60px] hover:bg-[#2a2723] transition text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#191816] border border-[#35322d] text-[#C9C6C1] flex items-center justify-center shrink-0">
+                <SettingsIcon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-sm font-bold text-[#F5F4F2] leading-snug">
+                  Account Settings, Data &amp; Legal
+                </span>
+                <span className="block text-[11px] text-[#A8A39B] leading-snug">
+                  Read receipts, DPDP export, terms &amp; delete account
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#959088] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center justify-between gap-3 px-4 py-4 min-h-[60px] hover:bg-red-500/10 transition text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 flex items-center justify-center shrink-0">
+                <LogOut className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-sm font-bold text-red-400 leading-snug">
+                  Log Out
+                </span>
+                <span className="block text-[11px] text-[#A8A39B] leading-snug">
+                  Sign out of this browser session
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#959088] shrink-0" />
+          </button>
         </div>
       </div>
 

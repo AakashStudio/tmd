@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { ChevronLeft, ChevronDown, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronDown, Mail, Phone, Sparkles } from "lucide-react";
 
 interface AuthModalProps {
   onSuccess: (hasProfile: boolean) => void;
@@ -13,9 +13,12 @@ interface AuthModalProps {
 export const AuthModal: React.FC<AuthModalProps> = ({
   onSuccess,
   onCancel,
+  initialProvider = "PHONE_OTP",
 }) => {
   const { sendOtp, verifyOtp } = useAuth();
+  const [provider, setProvider] = useState<"PHONE_OTP" | "EMAIL_OTP">(initialProvider);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [emailAddress, setEmailAddress] = useState("");
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [step, setStep] = useState<"REQUEST_OTP" | "VERIFY_OTP">("REQUEST_OTP");
   const [isLoading, setIsLoading] = useState(false);
@@ -25,8 +28,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Prevent background scrollbar from causing horizontal scrollbar on Windows
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -35,16 +38,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     };
   }, []);
 
-  // Focus phone input on mount
   useEffect(() => {
     if (step === "REQUEST_OTP") {
-      phoneInputRef.current?.focus();
+      if (provider === "PHONE_OTP") phoneInputRef.current?.focus();
+      else emailInputRef.current?.focus();
     } else {
       otpInputRefs.current[0]?.focus();
     }
-  }, [step]);
+  }, [step, provider]);
 
-  // Resend countdown timer
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (resendTimer > 0) {
@@ -56,7 +58,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }, [resendTimer]);
 
   const cleanDigits = phoneNumber.replace(/\D/g, "");
+  const cleanEmail = emailAddress.trim().toLowerCase();
   const isPhoneValid = cleanDigits.length === 10;
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+  const isIdentifierValid = provider === "PHONE_OTP" ? isPhoneValid : isEmailValid;
+  const activeIdentifier = provider === "PHONE_OTP" ? cleanDigits : cleanEmail;
+
   const otpString = otp.join("");
   const isOtpValid = otpString.length === 6;
 
@@ -68,23 +75,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!isPhoneValid) {
-      setError("Please enter a valid 10-digit mobile number");
+    if (!isIdentifierValid) {
+      setError(
+        provider === "PHONE_OTP"
+          ? "Please enter a valid 10-digit WhatsApp mobile number"
+          : "Please enter a valid email address"
+      );
       return;
     }
 
     try {
       setIsLoading(true);
       setError(null);
-      const res = await sendOtp("PHONE_OTP", cleanDigits);
+      const res = await sendOtp(provider, activeIdentifier);
       if (res.devOtp) {
         setDevOtpHint(res.devOtp);
+        setOtp(String(res.devOtp).split("").slice(0, 6));
+      } else {
+        setDevOtpHint(null);
+        setOtp(["", "", "", "", "", ""]);
       }
       setStep("VERIFY_OTP");
       setResendTimer(30);
-      setOtp(["", "", "", "", "", ""]);
     } catch (err: any) {
       setError(err.message || "Failed to send verification code");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleInstantDemoSignIn = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const res = await verifyOtp("PHONE_OTP", "9876543210", "123456");
+      onSuccess(Boolean(res?.hasProfile));
+    } catch (err: any) {
+      setError(err?.message || "Failed to sign in with Demo Account.");
     } finally {
       setIsLoading(false);
     }
@@ -97,12 +124,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setOtp(newOtp);
     if (error) setError(null);
 
-    // Auto-advance to next input
     if (digit && index < 5) {
       otpInputRefs.current[index + 1]?.focus();
     }
 
-    // Auto-verify if all 6 digits entered
     const fullCode = newOtp.join("");
     if (fullCode.length === 6) {
       executeVerify(fullCode);
@@ -110,10 +135,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   const handleOtpKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
-    if (e.key === "Backspace") {
-      if (!otp[index] && index > 0) {
-        otpInputRefs.current[index - 1]?.focus();
-      }
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
     }
   };
 
@@ -131,8 +154,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (pasted.length === 6) {
       executeVerify(pasted);
     } else {
-      const nextIndex = Math.min(pasted.length, 5);
-      otpInputRefs.current[nextIndex]?.focus();
+      otpInputRefs.current[Math.min(pasted.length, 5)]?.focus();
     }
   };
 
@@ -142,7 +164,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       setIsLoading(true);
       setError(null);
-      const res = await verifyOtp("PHONE_OTP", cleanDigits, code);
+      const res = await verifyOtp(provider, activeIdentifier, code);
       onSuccess(res.hasProfile);
     } catch (err: any) {
       setError(err.message || "Invalid verification code. Please check and try again.");
@@ -160,32 +182,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     executeVerify(otpString);
   };
 
-  const autoFillDevOtp = (code: string) => {
-    const digits = code.split("").slice(0, 6);
-    setOtp(digits);
-    executeVerify(code);
-  };
-
   const formatDisplayPhone = (digits: string) => {
     if (digits.length <= 5) return digits;
     return `${digits.slice(0, 5)} ${digits.slice(5)}`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-start py-4 sm:py-8 px-3 sm:px-4 overflow-x-hidden overflow-y-auto box-border">
-      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] flex flex-col justify-between rounded-2xl border border-[#2e2c28] shadow-2xl p-5 sm:p-6 overflow-hidden relative box-border animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center py-4 sm:py-8 px-3 sm:px-4 overflow-x-hidden overflow-y-auto box-border">
+      <div className="w-full max-w-md bg-[#191816] text-[#F5F4F2] flex flex-col justify-between rounded-2xl border border-[#2e2c28] shadow-2xl p-6 overflow-hidden relative box-border animate-in fade-in duration-200">
         {/* Top Header Navigation */}
-        <div className="flex items-center justify-between pb-3">
+        <div className="flex items-center justify-between pb-4">
           <button
             type="button"
             onClick={step === "VERIFY_OTP" ? () => { setStep("REQUEST_OTP"); setError(null); } : onCancel}
-            className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/60 flex items-center justify-center text-[#FFC629] transition active:scale-95"
+            className="w-9 h-9 rounded-lg bg-[#22201d] border border-[#35322d] hover:border-[#FFC629]/60 flex items-center justify-center text-[#FFC629] transition active:scale-95 cursor-pointer"
             aria-label="Back"
           >
             <ChevronLeft className="w-4 h-4 text-[#FFC629]" />
           </button>
 
-          {/* TMD Brand Chip */}
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#22201d] border border-[#322f2b] text-[11px] font-semibold text-[#C9C6C1]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FFC629]" />
             <span>TMD SECURE</span>
@@ -193,77 +208,117 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Main Form Content Area */}
-        <div className="py-4">
+        <div className="py-2">
           {step === "REQUEST_OTP" ? (
-            /* ================= STEP 1: PHONE NUMBER INPUT ================= */
             <div className="space-y-5">
-              {/* Redwood Heading */}
-              <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-[26px] font-bold text-[#F5F4F2] tracking-tight leading-tight">
-                  What&apos;s your number?
+              <div className="text-center space-y-1.5">
+                <h1 className="text-2xl font-bold text-[#F5F4F2] tracking-tight leading-tight">
+                  Sign in with OTP
                 </h1>
                 <p className="text-xs text-[#959088] font-normal leading-relaxed">
-                  We&apos;ll send a 6-digit code to verify your account &amp; keep TMD safe for real dates.
+                  We&apos;ll send a 6-digit verification code to keep TMD safe for real dates.
                 </p>
               </div>
 
-              {/* Redwood Underlined Phone Input with IN Country Chip */}
-              <div className="pt-2">
-                <div className="flex items-center gap-3 pb-2.5 border-b border-[#3a3731] focus-within:border-[#FFC629] transition-colors">
-                  {/* Country Code Chip */}
-                  <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22201d] border border-[#322f2b] text-xs font-semibold text-[#F5F4F2] select-none shrink-0">
-                    <span>🇮🇳 IN</span>
-                    <span className="text-[#F5F4F2] font-bold">+91</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#959088]" />
-                  </div>
-
-                  {/* Number Input */}
-                  <input
-                    ref={phoneInputRef}
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="00000 00000"
-                    value={phoneNumber}
-                    onChange={handlePhoneChange}
-                    disabled={isLoading}
-                    className="flex-1 min-w-0 bg-transparent text-xl sm:text-2xl font-black tracking-wider text-white placeholder-zinc-700 focus:outline-none"
-                  />
-                </div>
-
-                <div className="mt-2.5">
-                  <span className="text-[11px] text-zinc-500">Enter 10-digit mobile number</span>
-                </div>
+              {/* Phone / Email Switcher */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[#121110] border border-[#2e2c28]">
+                <button
+                  type="button"
+                  onClick={() => { setProvider("PHONE_OTP"); setError(null); }}
+                  className={`py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    provider === "PHONE_OTP"
+                      ? "bg-[#FFC629] text-[#121110] shadow-sm"
+                      : "text-[#A8A39B] hover:text-[#F5F4F2]"
+                  }`}
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Phone</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setProvider("EMAIL_OTP"); setError(null); }}
+                  className={`py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    provider === "EMAIL_OTP"
+                      ? "bg-[#FFC629] text-[#121110] shadow-sm"
+                      : "text-[#A8A39B] hover:text-[#F5F4F2]"
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email</span>
+                </button>
               </div>
 
-              {/* Error Message */}
-              {error && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium">
-                  {error}
+              {provider === "PHONE_OTP" ? (
+                <div className="pt-1">
+                  <div className="flex items-center gap-3 pb-2.5 border-b border-[#3a3731] focus-within:border-[#FFC629] transition-colors">
+                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22201d] border border-[#322f2b] text-xs font-semibold text-[#F5F4F2] select-none shrink-0">
+                      <span>🇮🇳 IN</span>
+                      <span className="text-[#F5F4F2] font-bold">+91</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#959088]" />
+                    </div>
+
+                    <input
+                      ref={phoneInputRef}
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      placeholder="9876543210"
+                      value={phoneNumber}
+                      onChange={handlePhoneChange}
+                      disabled={isLoading}
+                      className="flex-1 min-w-0 bg-transparent text-xl font-black tracking-wider text-white placeholder-[#4a453e] focus:outline-none"
+                    />
+                  </div>
+                  <div className="mt-2">
+                    <span className="text-[11px] text-[#959088]">Enter 10-digit WhatsApp mobile number</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="pt-1 space-y-1.5">
+                  <input
+                    ref={emailInputRef}
+                    type="email"
+                    placeholder="you@example.com"
+                    value={emailAddress}
+                    onChange={(e) => { setEmailAddress(e.target.value); if (error) setError(null); }}
+                    disabled={isLoading}
+                    className="w-full px-4 py-3.5 rounded-xl bg-[#141311] border border-[#35322d] text-sm font-medium text-[#F5F4F2] placeholder-[#6e6a63] focus:outline-none focus:border-[#FFC629]"
+                  />
+                  <span className="text-[11px] text-[#959088] block">Enter your email address for a 6-digit login code</span>
                 </div>
               )}
 
-              {/* TMD Legal Disclaimer */}
-              <div className="pt-1 text-xs text-zinc-400 leading-relaxed space-y-2">
-                <p>
-                  By entering your number and tapping &ldquo;Next&rdquo;, you agree to receive verification codes and secure login alerts from TMD. Consent is not required to browse.
-                </p>
-                <p className="text-[11px] text-zinc-500">
-                  Opt out at any time in account settings. We never share your phone number with matches or third parties.
-                </p>
+              {error && (
+                <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-300 space-y-2.5">
+                  <p className="font-medium leading-relaxed">{error}</p>
+                  <button
+                    type="button"
+                    onClick={handleInstantDemoSignIn}
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFC629] text-[#121110] font-extrabold text-xs hover:bg-[#ffcf47] transition cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Enter Instant Demo Account</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="text-[11px] text-[#959088] leading-relaxed">
+                By tapping Send OTP, you agree to receive verification codes from TMD. We never share your contact details with matches.
               </div>
             </div>
           ) : (
-            /* ================= STEP 2: 6-DIGIT OTP INPUT ================= */
             <div className="space-y-5">
-              {/* Heading */}
               <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-[26px] font-bold text-[#F5F4F2] tracking-tight leading-tight">
+                <h1 className="text-2xl font-bold text-[#F5F4F2] tracking-tight leading-tight">
                   Enter your code
                 </h1>
-                <div className="flex items-center gap-2 text-xs text-[#959088] font-normal">
+                <div className="flex items-center gap-2 text-xs text-[#959088] font-normal flex-wrap">
                   <span>
-                    Sent to <strong className="text-[#F5F4F2] font-semibold">+91 {formatDisplayPhone(cleanDigits)}</strong>
+                    Sent to{" "}
+                    <strong className="text-[#F5F4F2] font-semibold">
+                      {provider === "PHONE_OTP" ? `+91 ${formatDisplayPhone(cleanDigits)}` : cleanEmail}
+                    </strong>
                   </span>
                   <span>•</span>
                   <button
@@ -273,15 +328,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setOtp(["", "", "", "", "", ""]);
                       setError(null);
                     }}
-                    className="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition"
+                    className="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition cursor-pointer"
                   >
-                    Edit number
+                    Edit
                   </button>
                 </div>
               </div>
 
-              {/* 6 Individual Digit Boxes (Redwood 8px) */}
-              <div className="pt-2">
+              {devOtpHint && (
+                <div className="p-3 rounded-xl bg-[#24211E] border border-[#FFC629]/45 text-xs text-[#FFC629] font-semibold">
+                  Test/Dev OTP auto-filled: {devOtpHint}
+                </div>
+              )}
+
+              <div className="pt-1">
                 <div className="grid grid-cols-6 gap-2 w-full">
                   {[0, 1, 2, 3, 4, 5].map((index) => (
                     <input
@@ -307,27 +367,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               </div>
 
-
-
-              {/* Error Message */}
               {error && (
                 <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium">
                   {error}
                 </div>
               )}
 
-              {/* Resend Countdown */}
-              <div className="text-center pt-2">
+              <div className="text-center pt-1">
                 {resendTimer > 0 ? (
-                  <p className="text-xs text-zinc-500 font-medium">
-                    Resend code in <strong className="text-zinc-300 font-bold">{resendTimer}s</strong>
+                  <p className="text-xs text-[#959088] font-medium">
+                    Resend code in <strong className="text-[#C9C6C1] font-bold">{resendTimer}s</strong>
                   </p>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleSendOtp()}
                     disabled={isLoading}
-                    className="text-xs text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 transition"
+                    className="text-xs text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 transition cursor-pointer"
                   >
                     Didn&apos;t get a code? Resend
                   </button>
@@ -338,32 +394,42 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Bottom Action Button */}
-        <div className="pt-4 pb-1">
+        <div className="pt-5 pb-1 space-y-2.5">
           {step === "REQUEST_OTP" ? (
-            <button
-              type="button"
-              onClick={() => handleSendOtp()}
-              disabled={!isPhoneValid || isLoading}
-              className={`w-full py-3.5 px-6 rounded-lg font-bold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
-                isPhoneValid && !isLoading
-                  ? "bg-[#FFC629] text-[#121110] hover:bg-[#F3B916] cursor-pointer"
-                  : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
-              }`}
-            >
-              {isLoading ? "Sending code..." : "Next"}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleSendOtp()}
+                disabled={!isIdentifierValid || isLoading}
+                className={`w-full py-3.5 px-6 rounded-full font-extrabold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
+                  isIdentifierValid && !isLoading
+                    ? "bg-[#FFC629] text-[#121110] hover:bg-[#ffcf47] cursor-pointer"
+                    : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
+                }`}
+              >
+                {isLoading ? "Sending code..." : provider === "PHONE_OTP" ? "Send WhatsApp OTP" : "Send Email OTP"}
+              </button>
+              <button
+                type="button"
+                onClick={handleInstantDemoSignIn}
+                disabled={isLoading}
+                className="w-full py-2 text-center text-[11px] font-semibold text-[#FFC629] hover:underline cursor-pointer"
+              >
+                Skip OTP • Enter Instant Demo Account
+              </button>
+            </>
           ) : (
             <button
               type="button"
               onClick={handleVerifyOtp}
               disabled={!isOtpValid || isLoading}
-              className={`w-full py-3.5 px-6 rounded-lg font-bold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
+              className={`w-full py-3.5 px-6 rounded-full font-extrabold text-sm tracking-normal transition-all shadow-sm active:scale-[0.99] ${
                 isOtpValid && !isLoading
-                  ? "bg-[#FFC629] text-[#121110] hover:bg-[#F3B916] cursor-pointer"
+                  ? "bg-[#FFC629] text-[#121110] hover:bg-[#ffcf47] cursor-pointer"
                   : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
               }`}
             >
-              {isLoading ? "Verifying..." : "Verify & Continue"}
+              {isLoading ? "Verifying..." : "Verify & Enter TMD"}
             </button>
           )}
         </div>

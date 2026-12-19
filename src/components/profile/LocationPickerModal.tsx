@@ -355,37 +355,92 @@ export function LocationPickerModal({
 
   if (!isOpen) return null;
 
+  const POPULAR_CITY_ROWS = [
+    [
+      { city: "Indore", state: "Madhya Pradesh" },
+      { city: "Bhopal", state: "Madhya Pradesh" },
+      { city: "Delhi", state: "Delhi" },
+    ],
+    [
+      { city: "Mumbai", state: "Maharashtra" },
+      { city: "Pune", state: "Maharashtra" },
+      { city: "Bangalore", state: "Karnataka" },
+    ],
+    [
+      { city: "Jaipur", state: "Rajasthan" },
+      { city: "Ahmedabad", state: "Gujarat" },
+      { city: "Hyderabad", state: "Telangana" },
+    ],
+  ];
+
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-sm bg-[#191816] border border-[#2e2c28] rounded-2xl p-5 text-[#F5F4F2] flex flex-col max-h-[85vh] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md bg-[#191816] border border-[#2e2c28] rounded-3xl p-6 text-[#F5F4F2] flex flex-col max-h-[88vh] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#2e2c28] pb-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-[#FFC629] flex items-center justify-center">
+        <div className="flex items-center justify-between border-b border-[#2e2c28] pb-4 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-[#FFC629] flex items-center justify-center shrink-0">
               <MapPin className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-[#F5F4F2]">Select Location</h3>
-              <p className="text-xs text-[#A8A39B]">Country, State & City Dropdowns</p>
+              <h3 className="font-bold text-base text-[#FFC629] whitespace-nowrap">Change Discovery City</h3>
+              <p className="text-xs text-[#A8A39B]">Explore verified singles in another city</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-[#22201d] border border-[#35322d] text-[#A8A39B] hover:text-[#F5F4F2] flex items-center justify-center transition"
+            className="w-8 h-8 rounded-lg bg-[#22201d] border border-[#35322d] text-[#A8A39B] hover:text-[#F5F4F2] flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Form Body */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto py-5 space-y-5 pr-1 scrollbar-thin">
+          {/* 3 Clean Rows x 3 Balanced Popular Cities */}
+          <div className="space-y-2.5">
+            <span className="text-[11px] font-semibold text-[#A8A39B] uppercase tracking-wider block">
+              Popular Cities (1-Tap Switch)
+            </span>
+            <div className="space-y-2">
+              {POPULAR_CITY_ROWS.map((row, rowIdx) => (
+                <div key={rowIdx} className="grid grid-cols-3 gap-2">
+                  {row.map((hub) => {
+                    const isSelected = selectedCityName.toLowerCase() === hub.city.toLowerCase();
+                    return (
+                      <button
+                        key={hub.city}
+                        type="button"
+                        disabled={isSaving}
+                        onClick={() =>
+                          onSave({
+                            city: hub.city,
+                            state: hub.state,
+                            country: "India",
+                          })
+                        }
+                        className={`py-2.5 px-2 rounded-full text-xs font-semibold transition active:scale-95 truncate cursor-pointer border ${
+                          isSelected
+                            ? "bg-[#FFC629] text-[#121110] border-[#FFC629] font-bold"
+                            : "bg-[#141311] text-[#F5F4F2] border-[#35322d] hover:border-[#FFC629]/50"
+                        }`}
+                      >
+                        {hub.city}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Quick GPS Auto-detect Button */}
           <button
             type="button"
             onClick={handleDetectGps}
             disabled={isDetectingGps}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[#FFC629] text-xs font-semibold hover:bg-amber-500/15 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[#FFC629] text-xs font-semibold hover:bg-amber-500/15 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
           >
             {isDetectingGps ? (
               <>
