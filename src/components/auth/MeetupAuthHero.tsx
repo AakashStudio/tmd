@@ -192,7 +192,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
                   }}
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#FFC629] hover:underline cursor-pointer"
                 >
-                  Try Phone/Email OTP <ArrowRight className="w-3.5 h-3.5" />
+                  Try WhatsApp / Email OTP <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             )}
@@ -249,7 +249,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
           <div className="flex items-center gap-3 py-1">
             <div className="h-px flex-1 bg-[#2e2c28]" />
             <span className="text-[10px] font-semibold tracking-widest text-[#959088] uppercase">
-              OR OTP SIGN IN
+              OR WHATSAPP OTP SIGN IN
             </span>
             <div className="h-px flex-1 bg-[#2e2c28]" />
           </div>
@@ -263,8 +263,11 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
             <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
             </svg>
-            <span className="whitespace-nowrap">Continue with Phone Number</span>
+            <span className="whitespace-nowrap">Continue with WhatsApp OTP</span>
           </button>
+          <p className="text-center text-[11px] text-[#959088] leading-snug">
+            You&apos;ll receive your 6-digit login OTP directly on WhatsApp
+          </p>
 
           {/* Explicit Affirmative 18+ & Legal Consent Checkbox (DPDP & IT Rules) */}
           <label
@@ -316,7 +319,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
               disabled={isDemoLoading}
               className="text-xs font-semibold text-[#FFC629] hover:text-[#FFE382] hover:underline underline-offset-4 transition cursor-pointer disabled:opacity-50"
             >
-              {isDemoLoading ? "Signing in to Demo Account..." : "OTP unavailable? Tap here for Instant Demo Login"}
+              {isDemoLoading ? "Signing in to Demo Account..." : "WhatsApp OTP unavailable? Tap here for Instant Demo Login"}
             </button>
           </div>
 

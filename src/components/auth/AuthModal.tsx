@@ -213,10 +213,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-5">
               <div className="text-center space-y-1.5">
                 <h1 className="text-2xl font-bold text-[#F5F4F2] tracking-tight leading-tight">
-                  Sign in with OTP
+                  {provider === "PHONE_OTP" ? "Sign in with WhatsApp OTP" : "Sign in with Email OTP"}
                 </h1>
                 <p className="text-xs text-[#959088] font-normal leading-relaxed">
-                  We&apos;ll send a 6-digit verification code to keep TMD safe for real dates.
+                  {provider === "PHONE_OTP"
+                    ? "You\u2019ll get a 6-digit OTP directly on WhatsApp to keep TMD safe for real dates."
+                    : "We\u2019ll send a 6-digit verification code to your email to keep TMD safe for real dates."}
                 </p>
               </div>
 
@@ -232,7 +234,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }`}
                 >
                   <Phone className="w-3.5 h-3.5" />
-                  <span>Phone</span>
+                  <span>WhatsApp</span>
                 </button>
                 <button
                   type="button"
@@ -304,18 +306,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <div className="text-[11px] text-[#959088] leading-relaxed">
-                By tapping Send OTP, you agree to receive verification codes from TMD. We never share your contact details with matches.
+                {provider === "PHONE_OTP"
+                  ? "By tapping Send WhatsApp OTP, you agree to receive your 6-digit OTP on WhatsApp from TMD. We never share your contact details with matches."
+                  : "By tapping Send Email OTP, you agree to receive verification codes from TMD. We never share your contact details with matches."}
               </div>
             </div>
           ) : (
             <div className="space-y-5">
               <div className="space-y-1.5">
                 <h1 className="text-2xl font-bold text-[#F5F4F2] tracking-tight leading-tight">
-                  Enter your code
+                  {provider === "PHONE_OTP" ? "Check your WhatsApp" : "Enter your code"}
                 </h1>
                 <div className="flex items-center gap-2 text-xs text-[#959088] font-normal flex-wrap">
                   <span>
-                    Sent to{" "}
+                    {provider === "PHONE_OTP" ? "OTP sent on WhatsApp to " : "Sent to "}
                     <strong className="text-[#F5F4F2] font-semibold">
                       {provider === "PHONE_OTP" ? `+91 ${formatDisplayPhone(cleanDigits)}` : cleanEmail}
                     </strong>
@@ -385,7 +389,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     disabled={isLoading}
                     className="text-xs text-amber-400 hover:text-amber-300 font-bold underline underline-offset-4 transition cursor-pointer"
                   >
-                    Didn&apos;t get a code? Resend
+                    {provider === "PHONE_OTP" ? "Didn\u2019t get OTP on WhatsApp? Resend" : "Didn\u2019t get a code? Resend"}
                   </button>
                 )}
               </div>
@@ -407,7 +411,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : "bg-[#22201d] text-[#7a756d] cursor-not-allowed"
                 }`}
               >
-                {isLoading ? "Sending code..." : provider === "PHONE_OTP" ? "Send WhatsApp OTP" : "Send Email OTP"}
+                {isLoading
+                  ? provider === "PHONE_OTP"
+                    ? "Sending WhatsApp OTP..."
+                    : "Sending code..."
+                  : provider === "PHONE_OTP"
+                  ? "Send WhatsApp OTP"
+                  : "Send Email OTP"}
               </button>
               <button
                 type="button"
