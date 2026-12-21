@@ -33,9 +33,11 @@ export default function AdminPage() {
   const [waStatus, setWaStatus] = useState<{
     status: string;
     qrDataUrl: string | null;
+    pairingCode: string | null;
     phoneNumber: string | null;
     lastError: string | null;
   } | null>(null);
+  const [waPairingPhone, setWaPairingPhone] = useState("");
   const [waBusy, setWaBusy] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -93,6 +95,12 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const tab = new URLSearchParams(window.location.search).get("tab")?.toUpperCase();
+      if (tab === "WHATSAPP" || tab === "VERIFICATIONS" || tab === "REPORTS" || tab === "PAYMENTS" || tab === "LOGS") {
+        setActiveTab(tab);
+      }
+    }
     loadDashboard();
   }, []);
 
@@ -107,13 +115,17 @@ export default function AdminPage() {
     return () => clearInterval(poll);
   }, [admin, activeTab]);
 
-  const handleWhatsAppAction = async (action: "connect" | "disconnect") => {
+  const handleWhatsAppAction = async (action: "connect" | "disconnect" | "pairing") => {
     setWaBusy(true);
     try {
       const res = await fetch("/api/admin/whatsapp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify(
+          action === "pairing"
+            ? { action, phoneNumber: waPairingPhone }
+            : { action }
+        ),
       });
       if (res.ok) {
         setWaStatus(await res.json());
@@ -661,26 +673,66 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div className="flex gap-3">
-              {waStatus?.status !== "CONNECTED" && (
-                <button
-                  disabled={waBusy}
-                  onClick={() => handleWhatsAppAction("connect")}
-                  className="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs disabled:opacity-50"
-                >
-                  {waBusy ? "Generating QR..." : "Connect / Generate QR"}
-                </button>
-              )}
-              {waStatus?.status !== "DISCONNECTED" && (
+            {waStatus?.pairingCode && waStatus.status !== "CONNECTED" && (
+              <div className="p-4 rounded-xl bg-[#22201d] border border-[#FFC629]/45 text-center space-y-1.5 max-w-xs mx-auto">
+                <p className="text-[11px] text-[#A8A39B]">Enter this 8-digit code in WhatsApp → Link with phone number:</p>
+                <div className="text-2xl font-black tracking-widest text-[#FFC629] font-mono">
+                  {waStatus.pairingCode}
+                </div>
+              </div>
+            )}
+
+            {waStatus?.status !== "CONNECTED" && (
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap gap-2 items-center">
+                  <button
+                    disabled={waBusy}
+                    onClick={() => handleWhatsAppAction("connect")}
+                    className="py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs disabled:opacity-50 cursor-pointer"
+                  >
+                    {waBusy ? "Generating QR..." : "Connect / Generate QR"}
+                  </button>
+                  {waStatus?.status !== "DISCONNECTED" && (
+                    <button
+                      disabled={waBusy}
+                      onClick={() => handleWhatsAppAction("disconnect")}
+                      className="py-2.5 px-4 rounded-lg bg-[#22201d] hover:bg-[#2a2723] border border-[#35322d] text-[#E5E2DC] font-semibold text-xs disabled:opacity-50 cursor-pointer"
+                    >
+                      Reset / Disconnect
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2 items-center pt-2 border-t border-[#2e2c28]">
+                  <input
+                    type="tel"
+                    placeholder="Phone with 91 (e.g. 919876543210)"
+                    value={waPairingPhone}
+                    onChange={(e) => setWaPairingPhone(e.target.value)}
+                    className="flex-1 min-w-[190px] px-3 py-2 rounded-lg bg-[#141311] border border-[#35322d] text-xs text-[#F5F4F2] focus:outline-none focus:border-[#FFC629]"
+                  />
+                  <button
+                    disabled={waBusy || waPairingPhone.replace(/\D/g, "").length < 10}
+                    onClick={() => handleWhatsAppAction("pairing")}
+                    className="py-2 px-3.5 rounded-lg bg-[#FFC629] hover:bg-[#ffcf47] text-[#121110] font-bold text-xs disabled:opacity-50 cursor-pointer"
+                  >
+                    Get 8-Digit Code
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {waStatus?.status === "CONNECTED" && (
+              <div className="flex gap-3">
                 <button
                   disabled={waBusy}
                   onClick={() => handleWhatsAppAction("disconnect")}
-                  className="py-2 px-4 rounded-lg bg-[#22201d] hover:bg-[#2a2723] border border-[#35322d] text-[#E5E2DC] font-semibold text-xs disabled:opacity-50"
+                  className="py-2 px-4 rounded-lg bg-[#22201d] hover:bg-[#2a2723] border border-[#35322d] text-[#E5E2DC] font-semibold text-xs disabled:opacity-50 cursor-pointer"
                 >
                   Disconnect Session
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </Card>
         )}
       </main>

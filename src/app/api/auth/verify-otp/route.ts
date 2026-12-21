@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyOtpSchema, formatZodError } from "@/lib/validation";
+import { verifyOtpSchema, formatZodError, normalizeAuthIdentifier } from "@/lib/validation";
 import { verifyOtpHash } from "@/lib/auth-crypto";
 import { setSessionCookie } from "@/lib/session";
 import { resetOtpRateLimit } from "@/lib/rate-limiter";
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { provider, identifier, otp } = parseResult.data;
-    const normalizedIdentifier = identifier.trim().toLowerCase();
+    const normalizedIdentifier = normalizeAuthIdentifier(provider, identifier);
     const isTest = isTestIdentifier(normalizedIdentifier);
 
     // 1. Fetch identity

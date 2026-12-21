@@ -270,7 +270,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     />
                   </div>
                   <div className="mt-2">
-                    <span className="text-[11px] text-[#959088]">Enter 10-digit WhatsApp mobile number</span>
+                    <span className="text-[11px] text-[#959088]">Enter your 10-digit WhatsApp number — OTP will be sent directly on WhatsApp</span>
                   </div>
                 </div>
               ) : (

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin-session";
 import {
   connectWhatsApp,
+  connectWhatsAppWithPairingCode,
   disconnectWhatsApp,
   ensureWhatsAppAutoStart,
   getWhatsAppStatus,
@@ -30,6 +31,11 @@ export async function POST(req: NextRequest) {
 
   if (action === "connect") {
     const status = await connectWhatsApp();
+    return NextResponse.json(status);
+  }
+
+  if (action === "pairing") {
+    const status = await connectWhatsAppWithPairingCode(String(body?.phoneNumber || ""));
     return NextResponse.json(status);
   }
 

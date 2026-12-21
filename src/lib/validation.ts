@@ -49,6 +49,27 @@ export const verifyOtpSchema = z.object({
   otp: z.string().trim().length(6, "OTP must be exactly 6 digits"),
 });
 
+/**
+ * Canonicalizes phone and email identifiers so +91 / 0 / spaces map consistently.
+ */
+export function normalizeAuthIdentifier(
+  provider: "PHONE_OTP" | "EMAIL_OTP",
+  identifier: string
+): string {
+  const trimmed = identifier.trim();
+  if (provider === "EMAIL_OTP") {
+    return trimmed.toLowerCase();
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91") && /^[6-9]/.test(digits.slice(2))) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith("0") && /^[6-9]/.test(digits.slice(1))) {
+    return digits.slice(1);
+  }
+  return digits || trimmed.toLowerCase();
+}
+
 export const registrationGateSchema = z.object({
   dob: z.coerce.date().refine((date) => {
     const age = calculateAge(date);

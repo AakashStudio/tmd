@@ -13,6 +13,7 @@ export type WhatsAppConnectionStatus =
 export interface WhatsAppStateSnapshot {
   status: WhatsAppConnectionStatus;
   qrDataUrl: string | null;
+  pairingCode: string | null;
   phoneNumber: string | null;
   lastError: string | null;
   hasSavedSession: boolean;
@@ -21,6 +22,7 @@ export interface WhatsAppStateSnapshot {
 interface WhatsAppGlobalState {
   status: WhatsAppConnectionStatus;
   qrDataUrl: string | null;
+  pairingCode: string | null;
   phoneNumber: string | null;
   lastError: string | null;
   socket: any | null;
@@ -45,6 +47,7 @@ function getState(): WhatsAppGlobalState {
     globalForWa.__tmdWhatsAppState = {
       status: "DISCONNECTED",
       qrDataUrl: null,
+      pairingCode: null,
       phoneNumber: null,
       lastError: null,
       socket: null,
@@ -68,6 +71,7 @@ export function getWhatsAppStatus(): WhatsAppStateSnapshot {
   return {
     status: s.status,
     qrDataUrl: s.qrDataUrl,
+    pairingCode: s.pairingCode,
     phoneNumber: s.phoneNumber,
     lastError: s.lastError,
     hasSavedSession: hasSavedCreds(),
@@ -86,6 +90,18 @@ export function formatPhoneToWhatsAppJid(rawPhone: string): string | null {
     return null;
   }
   return `${digits}@s.whatsapp.net`;
+}
+
+function normalizePairingDigits(rawPhone: string): string | null {
+  let digits = rawPhone.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) {
+    digits = `91${digits.slice(1)}`;
+  } else if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    digits = `91${digits}`;
+  }
+  if (digits.length < 10 || digits.length > 15) return null;
+  return digits;
 }
 
 export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
@@ -112,12 +128,23 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
 
       state.status = "CONNECTING";
       state.lastError = null;
+      state.pairingCode = null;
 
       const baileys = await import("@whiskeysockets/baileys");
       const makeWASocket = baileys.default;
       const { useMultiFileAuthState, DisconnectReason, Browsers, fetchLatestBaileysVersion } = baileys;
 
-      const { version } = await fetchLatestBaileysVersion();
+      let version: [number, number, number] | undefined;
+      try {
+        const fetched = await Promise.race([
+          fetchLatestBaileysVersion(),
+          new Promise<never>((_, rej) => setTimeout(() => rej(new Error("WA version timeout")), 5000)),
+        ]);
+        version = fetched.version;
+      } catch {
+        version = undefined;
+      }
+
       const { state: authState, saveCreds } = await useMultiFileAuthState(authDir);
 
       if (state.socket) {
@@ -128,7 +155,7 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
       }
 
       const sock = makeWASocket({
-        version,
+        ...(version ? { version } : {}),
         auth: authState,
         logger: pino({ level: "silent" }) as any,
         printQRInTerminal: false,
@@ -149,6 +176,7 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
           try {
             state.qrDataUrl = await QRCode.toDataURL(qr, { width: 320, margin: 2 });
             state.status = "QR_READY";
+            state.lastError = null;
           } catch (err: any) {
             state.lastError = err?.message || "Failed to generate QR image";
           }
@@ -157,12 +185,15 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
         if (connection === "open") {
           state.status = "CONNECTED";
           state.qrDataUrl = null;
+          state.pairingCode = null;
           state.lastError = null;
           const rawId: string | undefined = sock.user?.id;
           state.phoneNumber = rawId ? `+${rawId.split(":")[0].split("@")[0]}` : "Connected";
         } else if (connection === "close") {
           const statusCode = lastDisconnect?.error?.output?.statusCode;
-          const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+          const isLoggedOut =
+            statusCode === DisconnectReason.loggedOut ||
+            statusCode === DisconnectReason.badSession;
 
           try {
             sock.ws?.close();
@@ -175,6 +206,7 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
           if (isLoggedOut) {
             state.status = "DISCONNECTED";
             state.qrDataUrl = null;
+            state.pairingCode = null;
             state.phoneNumber = null;
             state.lastError = "WhatsApp session logged out. Scan QR again.";
             if (fs.existsSync(authDir)) {
@@ -182,13 +214,26 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
             }
           } else {
             state.status = "CONNECTING";
-            state.lastError = `Reconnecting (code ${statusCode || "network"})...`;
+            if (statusCode === DisconnectReason.restartRequired) {
+              state.qrDataUrl = null;
+              state.lastError = "Completing WhatsApp handshake...";
+            } else {
+              state.lastError = `Reconnecting (code ${statusCode || "network"})...`;
+            }
             state.reconnectTimer = setTimeout(() => {
               connectWhatsApp().catch(() => null);
-            }, 3000);
+            }, statusCode === DisconnectReason.restartRequired ? 800 : 3000);
           }
         }
       });
+
+      // Wait briefly so initial QR event or open connection is often ready on return
+      const waitDeadline = Date.now() + 4500;
+      while (Date.now() < waitDeadline) {
+        const currentStatus = getWhatsAppStatus().status;
+        if (currentStatus === "QR_READY" || currentStatus === "CONNECTED") break;
+        await new Promise((r) => setTimeout(r, 200));
+      }
     } catch (err: any) {
       state.status = "DISCONNECTED";
       state.lastError = err?.message || "Failed to initialize WhatsApp client";
@@ -198,6 +243,29 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
   })();
 
   await state.connectingPromise;
+  return getWhatsAppStatus();
+}
+
+export async function connectWhatsAppWithPairingCode(phoneInput: string): Promise<WhatsAppStateSnapshot> {
+  const digits = normalizePairingDigits(phoneInput);
+  if (!digits) {
+    const state = getState();
+    state.lastError = "Enter a valid phone number with country code (e.g. 919876543210).";
+    return getWhatsAppStatus();
+  }
+
+  await disconnectWhatsApp();
+  await connectWhatsApp();
+  const state = getState();
+  if (state.socket && !state.socket.authState?.creds?.registered) {
+    try {
+      const code = await state.socket.requestPairingCode(digits);
+      state.pairingCode = code;
+      state.lastError = null;
+    } catch (err: any) {
+      state.lastError = err?.message || "Failed to request WhatsApp pairing code.";
+    }
+  }
   return getWhatsAppStatus();
 }
 
@@ -225,6 +293,7 @@ export async function disconnectWhatsApp(): Promise<WhatsAppStateSnapshot> {
 
   state.status = "DISCONNECTED";
   state.qrDataUrl = null;
+  state.pairingCode = null;
   state.phoneNumber = null;
   state.lastError = null;
   return getWhatsAppStatus();
@@ -237,7 +306,7 @@ export async function ensureWhatsAppAutoStart(): Promise<void> {
   }
 }
 
-async function waitForConnectedIfConnecting(maxWaitMs = 8000): Promise<void> {
+async function waitForConnectedIfConnecting(maxWaitMs = 10000): Promise<void> {
   const deadline = Date.now() + maxWaitMs;
   while (Date.now() < deadline) {
     const s = getState();
@@ -253,7 +322,7 @@ export async function sendWhatsAppOtp(
 ): Promise<{ ok: boolean; reason?: "NOT_CONNECTED" | "INVALID_NUMBER" | "NOT_ON_WHATSAPP" | "SEND_FAILED"; message?: string }> {
   await ensureWhatsAppAutoStart();
   if (getState().status === "CONNECTING" && hasSavedCreds()) {
-    await waitForConnectedIfConnecting(8000);
+    await waitForConnectedIfConnecting(10000);
   }
   const state = getState();
 

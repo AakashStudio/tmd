@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { sendOtpSchema, formatZodError } from "@/lib/validation";
+import { sendOtpSchema, formatZodError, normalizeAuthIdentifier } from "@/lib/validation";
 import { generateNumericOtp, hashOtp } from "@/lib/auth-crypto";
 import { checkOtpRateLimit } from "@/lib/rate-limiter";
 import { config } from "@/lib/config";
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { provider, identifier } = parseResult.data;
-    const normalizedIdentifier = identifier.trim().toLowerCase();
+    const normalizedIdentifier = normalizeAuthIdentifier(provider, identifier);
     const isTest = isTestIdentifier(normalizedIdentifier);
 
     // 1. Rate Limiting & Resend Throttling (bypassed for official QA test credentials)
@@ -72,7 +72,12 @@ export async function POST(req: NextRequest) {
       // Check if a user already exists with this phone/email
       const existingUser = await prisma.user.findFirst({
         where: provider === "PHONE_OTP"
-          ? { phone: normalizedIdentifier }
+          ? {
+              OR: [
+                { phone: normalizedIdentifier },
+                { phone: `+91${normalizedIdentifier}` },
+              ],
+            }
           : { email: normalizedIdentifier },
       });
 
