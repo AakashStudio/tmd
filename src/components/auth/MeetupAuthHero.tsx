@@ -3,18 +3,15 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { AuthModal } from "./AuthModal";
-import { useAuth } from "@/hooks/useAuth";
-import { X, ShieldAlert, ArrowRight, Sparkles } from "lucide-react";
+import { X, ShieldAlert, ArrowRight } from "lucide-react";
 
 interface MeetupAuthHeroProps {
   onSuccess: (hasProfile: boolean) => void;
 }
 
 export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => {
-  const { verifyOtp } = useAuth();
   const [authMode, setAuthMode] = useState<"PHONE" | "EMAIL" | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authErrorType, setAuthErrorType] = useState<"CONSENT" | "OAUTH" | null>(null);
   const [pendingConsentAction, setPendingConsentAction] = useState<"GOOGLE" | "PHONE" | null>(null);
@@ -29,12 +26,12 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
         setAuthErrorType("OAUTH");
         if (errorParam === "google_not_configured") {
           setAuthError(
-            "Google Login credentials need to be configured on the server. Use Phone/Email OTP or Instant Demo Login below."
+            "Google Login credentials need to be configured on the server. Please sign in with WhatsApp or Email OTP below."
           );
         } else if (errorParam === "access_denied") {
-          setAuthError("Google Sign-In was cancelled. Please try again or use Phone/Email OTP.");
+          setAuthError("Google Sign-In was cancelled. Please try again or use WhatsApp / Email OTP.");
         } else {
-          setAuthError(`Sign-in error (${errorParam}). Please try again or enter with Instant Demo Account.`);
+          setAuthError(`Sign-in error (${errorParam}). Please try again or use WhatsApp / Email OTP.`);
         }
       }
     }
@@ -87,22 +84,6 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
     } else {
       setIsGoogleLoading(true);
       window.location.replace("/api/auth/google");
-    }
-  };
-
-  const handleInstantDemoLogin = async () => {
-    try {
-      setIsDemoLoading(true);
-      setConsentAccepted(true);
-      setAuthError(null);
-      setAuthErrorType(null);
-      const res = await verifyOtp("PHONE_OTP", "9876543210", "123456");
-      onSuccess(Boolean(res?.hasProfile));
-    } catch (err: any) {
-      setAuthErrorType("OAUTH");
-      setAuthError(err?.message || "Could not sign in to Demo Account.");
-    } finally {
-      setIsDemoLoading(false);
     }
   };
 
@@ -176,15 +157,6 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={handleInstantDemoLogin}
-                  disabled={isDemoLoading}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFC629] text-[#121110] text-xs font-extrabold hover:bg-[#ffcf47] transition cursor-pointer disabled:opacity-60"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{isDemoLoading ? "Entering..." : "Enter Instant Demo Account"}</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => {
                     dismissError();
                     setConsentAccepted(true);
@@ -214,7 +186,7 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
           {/* 30% High-Contrast Warm Ivory Google CTA */}
           <button
             type="button"
-            disabled={isGoogleLoading || isDemoLoading}
+            disabled={isGoogleLoading}
             onClick={handleGoogleSignIn}
             className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-full bg-[#F5F4F2] hover:bg-white text-[#121110] text-sm font-extrabold transition-all shadow-md active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
@@ -310,18 +282,6 @@ export const MeetupAuthHero: React.FC<MeetupAuthHeroProps> = ({ onSuccess }) => 
               .
             </span>
           </label>
-
-          {/* Instant Demo Fallback */}
-          <div className="text-center pt-0.5">
-            <button
-              type="button"
-              onClick={handleInstantDemoLogin}
-              disabled={isDemoLoading}
-              className="text-xs font-semibold text-[#FFC629] hover:text-[#FFE382] hover:underline underline-offset-4 transition cursor-pointer disabled:opacity-50"
-            >
-              {isDemoLoading ? "Signing in to Demo Account..." : "WhatsApp OTP unavailable? Tap here for Instant Demo Login"}
-            </button>
-          </div>
 
           {/* Public Footer Compliance Links */}
           <div className="text-center pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#959088]">

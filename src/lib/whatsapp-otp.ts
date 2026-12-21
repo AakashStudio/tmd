@@ -28,6 +28,7 @@ interface WhatsAppGlobalState {
   socket: any | null;
   connectingPromise: Promise<void> | null;
   reconnectTimer: NodeJS.Timeout | null;
+  sentMessages: Map<string, { message: any; ts: number }>;
 }
 
 const globalForWa = globalThis as unknown as {
@@ -53,7 +54,11 @@ function getState(): WhatsAppGlobalState {
       socket: null,
       connectingPromise: null,
       reconnectTimer: null,
+      sentMessages: new Map(),
     };
+  }
+  if (!globalForWa.__tmdWhatsAppState.sentMessages) {
+    globalForWa.__tmdWhatsAppState.sentMessages = new Map();
   }
   return globalForWa.__tmdWhatsAppState;
 }
@@ -157,17 +162,34 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
       const sock = makeWASocket({
         ...(version ? { version } : {}),
         auth: authState,
-        logger: pino({ level: "silent" }) as any,
+        logger: pino({ level: "warn" }) as any,
         printQRInTerminal: false,
         browser: Browsers.ubuntu("Chrome"),
+        countryCode: "IN",
+        markOnlineOnConnect: true,
+        syncFullHistory: false,
+        shouldSyncHistoryMessage: () => false,
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000,
         keepAliveIntervalMs: 30000,
+        getMessage: async (key: any) => {
+          const msgId = key?.id;
+          if (!msgId) return undefined;
+          return state.sentMessages.get(msgId)?.message;
+        },
       });
 
       state.socket = sock;
 
       sock.ev.on("creds.update", saveCreds);
+
+      sock.ev.on("messages.update", (updates: any[]) => {
+        for (const u of updates || []) {
+          if (u?.update?.status) {
+            console.log(`[WA-OTP] Message update id=${u.key?.id} status=${u.update.status}`);
+          }
+        }
+      });
 
       sock.ev.on("connection.update", async (update: any) => {
         const { connection, lastDisconnect, qr } = update;
@@ -189,6 +211,7 @@ export async function connectWhatsApp(): Promise<WhatsAppStateSnapshot> {
           state.lastError = null;
           const rawId: string | undefined = sock.user?.id;
           state.phoneNumber = rawId ? `+${rawId.split(":")[0].split("@")[0]}` : "Connected";
+          console.log(`[WA-OTP] Connected as ${state.phoneNumber}`);
         } else if (connection === "close") {
           const statusCode = lastDisconnect?.error?.output?.statusCode;
           const isLoggedOut =
@@ -316,10 +339,60 @@ async function waitForConnectedIfConnecting(maxWaitMs = 10000): Promise<void> {
   }
 }
 
+function cacheSentMessage(state: WhatsAppGlobalState, msgId: string | undefined, message: any): void {
+  if (!msgId || !message) return;
+  const now = Date.now();
+  state.sentMessages.set(msgId, { message, ts: now });
+  if (state.sentMessages.size > 150) {
+    state.sentMessages.forEach((entry, id) => {
+      if (now - entry.ts > 10 * 60 * 1000) {
+        state.sentMessages.delete(id);
+      }
+    });
+  }
+}
+
+async function waitForServerAck(sock: any, msgId: string | undefined, timeoutMs = 4500): Promise<{ acked: boolean; errorCode?: string }> {
+  if (!msgId || !sock?.ws?.on) {
+    return { acked: true };
+  }
+  const eventName = `CB:ack,class:message,id:${msgId}`;
+  return new Promise((resolve) => {
+    let settled = false;
+    const cleanup = () => {
+      try {
+        sock.ws.off?.(eventName, onAck);
+        sock.ws.removeListener?.(eventName, onAck);
+      } catch {}
+    };
+    const onAck = (node: any) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      const errCode = node?.attrs?.error;
+      resolve(errCode ? { acked: false, errorCode: String(errCode) } : { acked: true });
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({ acked: true });
+    }, timeoutMs);
+    sock.ws.on(eventName, onAck);
+  });
+}
+
 export async function sendWhatsAppOtp(
   phone: string,
   otp: string
 ): Promise<{ ok: boolean; reason?: "NOT_CONNECTED" | "INVALID_NUMBER" | "NOT_ON_WHATSAPP" | "SEND_FAILED"; message?: string }> {
+  const preState = getState();
+  if (preState.socket?.ws && preState.socket.ws.isOpen === false && hasSavedCreds()) {
+    preState.status = "DISCONNECTED";
+    preState.socket = null;
+  }
+
   await ensureWhatsAppAutoStart();
   if (getState().status === "CONNECTING" && hasSavedCreds()) {
     await waitForConnectedIfConnecting(10000);
@@ -327,6 +400,7 @@ export async function sendWhatsAppOtp(
   const state = getState();
 
   if (state.status !== "CONNECTED" || !state.socket) {
+    console.warn(`[WA-OTP] Cannot send OTP, status=${state.status}, hasCreds=${hasSavedCreds()}`);
     return {
       ok: false,
       reason: "NOT_CONNECTED",
@@ -360,7 +434,22 @@ export async function sendWhatsAppOtp(
       `Your login verification code is: *${otp}*\n\n` +
       `Valid for 5 minutes. Never share this OTP with anyone.`;
 
-    await state.socket.sendMessage(targetJid, { text });
+    console.log(`[WA-OTP] Sending OTP to ${targetJid} from ${state.phoneNumber || state.socket?.user?.id}`);
+    const sentMsg = await state.socket.sendMessage(targetJid, { text });
+    const msgId = sentMsg?.key?.id;
+    cacheSentMessage(state, msgId, sentMsg?.message);
+
+    const ack = await waitForServerAck(state.socket, msgId, 4500);
+    if (!ack.acked) {
+      console.error(`[WA-OTP] Server rejected message id=${msgId} to=${targetJid} error=${ack.errorCode}`);
+      return {
+        ok: false,
+        reason: "SEND_FAILED",
+        message: `WhatsApp server rejected delivery (code ${ack.errorCode}).`,
+      };
+    }
+
+    console.log(`[WA-OTP] Dispatched msgId=${msgId} to=${targetJid}`);
     return { ok: true };
   } catch (err: any) {
     console.error("WhatsApp OTP send error:", err?.message || err);

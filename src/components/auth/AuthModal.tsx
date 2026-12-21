@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { ChevronLeft, ChevronDown, Mail, Phone, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronDown, Mail, Phone } from "lucide-react";
 
 interface AuthModalProps {
   onSuccess: (hasProfile: boolean) => void;
@@ -99,19 +99,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setResendTimer(30);
     } catch (err: any) {
       setError(err.message || "Failed to send verification code");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleInstantDemoSignIn = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const res = await verifyOtp("PHONE_OTP", "9876543210", "123456");
-      onSuccess(Boolean(res?.hasProfile));
-    } catch (err: any) {
-      setError(err?.message || "Failed to sign in with Demo Account.");
     } finally {
       setIsLoading(false);
     }
@@ -291,17 +278,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               {error && (
-                <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-300 space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-300">
                   <p className="font-medium leading-relaxed">{error}</p>
-                  <button
-                    type="button"
-                    onClick={handleInstantDemoSignIn}
-                    disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFC629] text-[#121110] font-extrabold text-xs hover:bg-[#ffcf47] transition cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Enter Instant Demo Account</span>
-                  </button>
                 </div>
               )}
 
@@ -418,14 +396,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   : provider === "PHONE_OTP"
                   ? "Send WhatsApp OTP"
                   : "Send Email OTP"}
-              </button>
-              <button
-                type="button"
-                onClick={handleInstantDemoSignIn}
-                disabled={isLoading}
-                className="w-full py-2 text-center text-[11px] font-semibold text-[#FFC629] hover:underline cursor-pointer"
-              >
-                Skip OTP • Enter Instant Demo Account
               </button>
             </>
           ) : (

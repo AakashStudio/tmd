@@ -158,7 +158,12 @@ export async function POST(req: NextRequest) {
           );
         } else if (!isDev) {
           return NextResponse.json(
-            { error: "WhatsApp OTP sender is currently offline. Please sign in with Google." },
+            {
+              error:
+                waResult.reason === "SEND_FAILED"
+                  ? waResult.message || "Failed to send WhatsApp OTP. Please try again or Continue with Google."
+                  : "WhatsApp OTP sender is currently offline. Please try again in a moment or Continue with Google.",
+            },
             { status: 503 }
           );
         }

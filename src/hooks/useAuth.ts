@@ -8,36 +8,42 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasProfile, setHasProfile] = useState<boolean>(false);
 
-  const fetchSession = useCallback(async () => {
+  const fetchSession = useCallback(async (silent = false) => {
     try {
-      setIsLoading(true);
+      if (!silent) {
+        setIsLoading(true);
+      }
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setUser(data.user);
         setHasProfile(data.hasProfile);
       } else {
+        setUser((prev) => (prev === null ? prev : null));
+        setHasProfile((prev) => (prev === false ? prev : false));
+      }
+    } catch {
+      if (!silent) {
         setUser(null);
         setHasProfile(false);
       }
-    } catch {
-      setUser(null);
-      setHasProfile(false);
     } finally {
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    fetchSession();
+    fetchSession(false);
 
     const handlePageShow = (event: PageTransitionEvent) => {
       if (event.persisted) {
-        fetchSession();
+        fetchSession(true);
       }
     };
     const handleFocus = () => {
-      fetchSession();
+      fetchSession(true);
     };
 
     window.addEventListener("pageshow", handlePageShow);
