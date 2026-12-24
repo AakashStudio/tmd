@@ -146,6 +146,27 @@ export async function PUT(req: NextRequest) {
 
     const currentProfileId = user.profile.id;
 
+    // Keep discovery preferences synced when city or interestedIn is updated
+    if (data.interestedIn || isCityChanging) {
+      const nextPreferredGenders = data.interestedIn
+        ? JSON.stringify([data.interestedIn])
+        : JSON.stringify([updated.interestedIn]);
+      await prisma.preference.upsert({
+        where: { userId: user.id },
+        update: {
+          ...(data.interestedIn ? { preferredGenders: nextPreferredGenders } : {}),
+          ...(isCityChanging ? { targetCity: updated.city } : {}),
+        },
+        create: {
+          userId: user.id,
+          minAge: Math.max(18, updated.age - 5),
+          maxAge: updated.age + 7,
+          targetCity: updated.city,
+          preferredGenders: nextPreferredGenders,
+        },
+      });
+    }
+
     // 5. Update Interests if provided (Deduplicated batch insert)
     if (Array.isArray(body.interestIds)) {
       await prisma.profileInterest.deleteMany({

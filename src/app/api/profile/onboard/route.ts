@@ -74,6 +74,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedCity = data.city
+      .trim()
+      .replace(/\s+(district|division|municipal corporation)$/i, "")
+      .trim() || data.city.trim();
+
     // 3. Upsert Profile
     const profile = await prisma.profile.upsert({
       where: { userId: user.id },
@@ -83,7 +88,7 @@ export async function POST(req: NextRequest) {
         age: calculatedAge,
         gender: data.gender,
         interestedIn: data.interestedIn,
-        city: data.city,
+        city: normalizedCity,
         state: data.state || null,
         country: data.country || "India",
         latitude: data.latitude ?? null,
@@ -103,7 +108,7 @@ export async function POST(req: NextRequest) {
         age: calculatedAge,
         gender: data.gender,
         interestedIn: data.interestedIn,
-        city: data.city,
+        city: normalizedCity,
         state: data.state || null,
         country: data.country || "India",
         latitude: data.latitude ?? null,
@@ -170,18 +175,22 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 7. Initialize Preferences for Discovery
+    // 7. Initialize Preferences & mark user active immediately for Discovery
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastActiveAt: new Date() },
+    });
     await prisma.preference.upsert({
       where: { userId: user.id },
       update: {
-        targetCity: data.city,
+        targetCity: normalizedCity,
         preferredGenders: JSON.stringify([data.interestedIn]),
       },
       create: {
         userId: user.id,
         minAge: Math.max(18, calculatedAge - 5),
         maxAge: calculatedAge + 7,
-        targetCity: data.city,
+        targetCity: normalizedCity,
         preferredGenders: JSON.stringify([data.interestedIn]),
       },
     });

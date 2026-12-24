@@ -51,6 +51,89 @@ export interface DiscoveryFeedResult {
   nextCursor: string | null;
 }
 
+const CITY_ALIAS_GROUPS: string[][] = [
+  ["Bangalore", "Bengaluru"],
+  ["Delhi", "New Delhi"],
+  ["Mumbai", "Bombay"],
+  ["Gurgaon", "Gurugram"],
+  ["Kolkata", "Calcutta"],
+  ["Chennai", "Madras"],
+  ["Pune", "Poona"],
+];
+
+const FEMALE_SYNONYMS = [
+  "FEMALE", "Female", "female",
+  "WOMAN", "Woman", "woman",
+  "GIRL", "Girl", "girl",
+  "GIRLS", "Girls", "girls",
+  "WOMEN", "Women", "women",
+];
+
+const MALE_SYNONYMS = [
+  "MALE", "Male", "male",
+  "MAN", "Man", "man",
+  "BOY", "Boy", "boy",
+  "BOYS", "Boys", "boys",
+  "MEN", "Men", "men",
+];
+
+const NON_BINARY_SYNONYMS = [
+  "NON_BINARY", "Non-Binary", "non-binary",
+  "NONBINARY", "NonBinary", "OTHER", "Other", "other",
+];
+
+function expandCityAliases(rawCity: string): string[] {
+  const cleaned = rawCity
+    .trim()
+    .replace(/\s+(district|division|municipal corporation)$/i, "")
+    .trim();
+  if (!cleaned) return [];
+  const lower = cleaned.toLowerCase();
+  const group = CITY_ALIAS_GROUPS.find((g) => g.some((alias) => alias.toLowerCase() === lower));
+  return group ? Array.from(new Set([cleaned, ...group])) : [cleaned];
+}
+
+function expandGenderToken(raw: string): string[] | "EVERYONE" {
+  const upper = raw.trim().toUpperCase();
+  if (!upper || upper === "EVERYONE" || upper === "ALL" || upper === "ANY") {
+    return "EVERYONE";
+  }
+  if (["WOMEN", "WOMAN", "FEMALE", "GIRLS", "GIRL"].includes(upper)) {
+    return FEMALE_SYNONYMS;
+  }
+  if (["MEN", "MAN", "MALE", "BOYS", "BOY"].includes(upper)) {
+    return MALE_SYNONYMS;
+  }
+  if (["NON_BINARY", "NON-BINARY", "NONBINARY", "OTHER"].includes(upper)) {
+    return NON_BINARY_SYNONYMS;
+  }
+  return [raw.trim(), upper, raw.trim().toLowerCase()];
+}
+
+function resolveTargetGenders(interestedInRaw: string, preferredGendersJson?: string | null): string[] {
+  if (preferredGendersJson && preferredGendersJson !== "[]") {
+    try {
+      const parsed = JSON.parse(preferredGendersJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const prefList: string[] = [];
+        for (const entry of parsed) {
+          const expanded = expandGenderToken(String(entry));
+          if (expanded === "EVERYONE") {
+            return [];
+          }
+          prefList.push(...expanded);
+        }
+        if (prefList.length > 0) {
+          return Array.from(new Set(prefList));
+        }
+      }
+    } catch {}
+  }
+
+  const fallback = expandGenderToken(interestedInRaw);
+  return fallback === "EVERYONE" ? [] : fallback;
+}
+
 /**
  * High-performance discovery feed service.
  * Leverages single-query relational NOT EXISTS filtering in Prisma
@@ -70,103 +153,27 @@ export async function getDiscoveryFeed(
   if (user.entitlements.canSelectCity && requestedCity) {
     filterCity = requestedCity.trim();
   }
+  const cityAliases = filterCity ? expandCityAliases(filterCity) : [];
 
   // Age bounds
   const minAge = minAgeParam ? Math.max(18, parseInt(minAgeParam, 10)) : 18;
   const maxAge = maxAgeParam ? Math.min(99, parseInt(maxAgeParam, 10)) : 99;
 
-  // Inactivity threshold: Users inactive for > 7 days are excluded
-  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  // Inactivity threshold: Keep registered users discoverable across a 180-day active window
+  const activeWindowCutoff = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000);
 
-  // Gender preferences: robust matching supporting Boys/Girls, Men/Women, Male/Female in all cases
-  let targetGenders: string[] = [];
-  const interestedInRaw = (user.profile.interestedIn || "").trim().toUpperCase();
-
-  if (
-    interestedInRaw === "WOMEN" ||
-    interestedInRaw === "WOMAN" ||
-    interestedInRaw === "FEMALE" ||
-    interestedInRaw === "GIRLS" ||
-    interestedInRaw === "GIRL"
-  ) {
-    targetGenders = [
-      "FEMALE",
-      "Female",
-      "female",
-      "WOMAN",
-      "Woman",
-      "woman",
-      "GIRL",
-      "Girl",
-      "girl",
-      "GIRLS",
-      "Girls",
-      "girls",
-    ];
-  } else if (
-    interestedInRaw === "MEN" ||
-    interestedInRaw === "MAN" ||
-    interestedInRaw === "MALE" ||
-    interestedInRaw === "BOYS" ||
-    interestedInRaw === "BOY"
-  ) {
-    targetGenders = [
-      "MALE",
-      "Male",
-      "male",
-      "MAN",
-      "Man",
-      "man",
-      "BOY",
-      "Boy",
-      "boy",
-      "BOYS",
-      "Boys",
-      "boys",
-    ];
-  }
-
-  // Preference overrides if user has customized preferredGenders
+  // Gender preferences: robust matching supporting Everyone, Non-Binary, Boys/Girls, Men/Women, Male/Female
   const userPref = await prisma.preference.findUnique({
     where: { userId: user.id },
     select: { preferredGenders: true },
   });
-
-  if (userPref?.preferredGenders && userPref.preferredGenders !== "[]") {
-    try {
-      const parsed = JSON.parse(userPref.preferredGenders);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        const prefList: string[] = [];
-        parsed.forEach((g: string) => {
-          const upper = String(g).trim().toUpperCase();
-          if (["WOMEN", "WOMAN", "FEMALE", "GIRLS", "GIRL"].includes(upper)) {
-            prefList.push(
-              "FEMALE", "Female", "female",
-              "WOMAN", "Woman", "woman",
-              "GIRL", "Girl", "girl"
-            );
-          } else if (["MEN", "MAN", "MALE", "BOYS", "BOY"].includes(upper)) {
-            prefList.push(
-              "MALE", "Male", "male",
-              "MAN", "Man", "man",
-              "BOY", "Boy", "boy"
-            );
-          } else {
-            prefList.push(g, g.toUpperCase(), g.toLowerCase());
-          }
-        });
-        if (prefList.length > 0) {
-          targetGenders = Array.from(new Set(prefList));
-        }
-      }
-    } catch {}
-  }
+  const targetGenders = resolveTargetGenders(user.profile.interestedIn || "", userPref?.preferredGenders);
 
   // Build high-efficiency where clause using direct relational filters
   const whereClause: Prisma.UserWhereInput = {
     id: { not: user.id },
     status: "ACTIVE",
-    lastActiveAt: { gte: sevenDaysAgo },
+    lastActiveAt: { gte: activeWindowCutoff },
     // Direct relational exclusion filters (Push filtering to PostgreSQL engine)
     likesReceived: {
       none: { fromUserId: user.id },
@@ -187,7 +194,11 @@ export async function getDiscoveryFeed(
       none: { user1Id: user.id, status: "ACTIVE" },
     },
     profile: {
-      ...(filterCity ? { city: { equals: filterCity, mode: "insensitive" } } : {}),
+      ...(cityAliases.length === 1
+        ? { city: { equals: cityAliases[0], mode: "insensitive" } }
+        : cityAliases.length > 1
+        ? { OR: cityAliases.map((cityName) => ({ city: { equals: cityName, mode: "insensitive" } })) }
+        : {}),
       ...(targetGenders.length > 0 ? { gender: { in: targetGenders } } : {}),
       age: {
         gte: minAge,
