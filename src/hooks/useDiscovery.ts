@@ -70,6 +70,11 @@ export function useDiscovery() {
     setError(null);
     try {
       const res = await fetch("/api/discovery/feed");
+      if (res.status === 401) {
+        setCandidates([]);
+        setCurrentIndex(0);
+        return;
+      }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || "Failed to load discovery feed");
@@ -164,7 +169,7 @@ export function useDiscovery() {
       setCurrentIndex((prev) => prev + 1);
     } catch (err: any) {
       console.error("Swipe failed:", err);
-      alert(err.message || "Failed to swipe");
+      setError(err.message || "Failed to swipe");
     } finally {
       setIsSwiping(false);
     }
@@ -173,6 +178,7 @@ export function useDiscovery() {
   const rewind = async () => {
     if (isSwiping) return;
     setIsSwiping(true);
+    setError(null);
 
     try {
       const res = await fetch("/api/discovery/rewind", {
@@ -180,7 +186,7 @@ export function useDiscovery() {
       });
 
       if (res.status === 403) {
-        alert("Rewind is a premium feature available on ₹149 and PRO plans. Upgrade in Plan settings!");
+        setError("Rewind is a premium feature available on ₹49 Gold & ₹99 VIP PRO plans.");
         return;
       }
 
@@ -199,7 +205,7 @@ export function useDiscovery() {
       }
       setCanRewind(false);
     } catch (err: any) {
-      alert(err.message || "Failed to rewind");
+      setError(err.message || "Failed to rewind");
     } finally {
       setIsSwiping(false);
     }
@@ -211,6 +217,7 @@ export function useDiscovery() {
     hasMore: currentIndex < candidates.length,
     isLoading,
     error,
+    clearError: () => setError(null),
     isSwiping,
     canRewind,
     activeMatch,

@@ -52,6 +52,8 @@ export default function HomePage() {
     currentCandidate,
     hasMore,
     isLoading: feedLoading,
+    error: feedError,
+    clearError: clearFeedError,
     isSwiping,
     canRewind,
     activeMatch,
@@ -67,6 +69,12 @@ export default function HomePage() {
     showLearningReminder,
     setShowLearningReminder,
   } = useDiscovery();
+
+  useEffect(() => {
+    if (user?.id && hasProfile) {
+      refresh();
+    }
+  }, [user?.id, hasProfile, refresh]);
 
   const handleSaveLocation = async (loc: {
     city: string;
@@ -203,10 +211,16 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Floating Location Toast */}
-      {locationToast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#22201d]/95 border border-[#FFC629]/45 text-[#FFC629] text-xs font-semibold shadow-xl backdrop-blur-md animate-in slide-in-from-top-2 fade-in">
-          {locationToast}
+      {/* Floating Location / Action Toast */}
+      {(locationToast || feedError) && (
+        <div
+          onClick={() => {
+            setLocationToast(null);
+            clearFeedError();
+          }}
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] px-4 py-2.5 rounded-lg bg-[#22201d]/95 border border-[#FFC629]/45 text-[#FFC629] text-xs font-semibold shadow-xl backdrop-blur-md animate-in slide-in-from-top-2 fade-in text-center cursor-pointer"
+        >
+          {locationToast || feedError}
         </div>
       )}
 

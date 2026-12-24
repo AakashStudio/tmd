@@ -16,14 +16,14 @@ export function SwipeControls({
   canRewind = false,
 }: SwipeControlsProps) {
   return (
-    <div className="flex items-center justify-center gap-4 py-2.5">
+    <div className="relative z-30 flex items-center justify-center gap-4 py-2.5">
       {/* Rewind Button */}
       <button
         type="button"
         onClick={onRewind}
         disabled={disabled}
         aria-label="Rewind"
-        className="relative group p-3 rounded-full bg-[#191816] border border-[#35322d] text-[#FFC629] hover:bg-[#22201d] active:scale-95 transition-all shadow-sm disabled:opacity-40"
+        className="relative group p-3 rounded-full bg-[#191816] border border-[#35322d] text-[#FFC629] hover:bg-[#22201d] active:scale-95 transition-all shadow-sm disabled:opacity-40 cursor-pointer"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -52,7 +52,7 @@ export function SwipeControls({
         onClick={onPass}
         disabled={disabled}
         aria-label="Pass"
-        className="p-4 rounded-full bg-[#191816] border border-[#35322d] text-[#C9C6C1] hover:text-[#F5F4F2] hover:border-[#4c4841] active:scale-95 transition-all shadow-sm disabled:opacity-40"
+        className="p-4 rounded-full bg-[#191816] border border-[#35322d] text-[#C9C6C1] hover:text-[#F5F4F2] hover:border-[#4c4841] active:scale-95 transition-all shadow-sm disabled:opacity-40 cursor-pointer"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -72,7 +72,7 @@ export function SwipeControls({
         onClick={onLike}
         disabled={disabled}
         aria-label="Like"
-        className="p-4 rounded-full bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] active:scale-95 transition-all shadow-md border border-amber-300/40 disabled:opacity-40"
+        className="p-4 rounded-full bg-[#FFC629] hover:bg-[#F3B916] text-[#121110] active:scale-95 transition-all shadow-md border border-amber-300/40 disabled:opacity-40 cursor-pointer"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

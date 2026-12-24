@@ -32,7 +32,7 @@ export function DiscoveryCard({ candidate, onOpenProfile }: DiscoveryCardProps) 
   };
 
   return (
-    <div className="relative w-full h-[520px] max-h-[72vh] rounded-xl overflow-hidden shadow-lg bg-[#191816] border border-[#2e2c28] select-none flex flex-col justify-end">
+    <div className="relative w-full h-[430px] sm:h-[470px] max-h-[58vh] rounded-xl overflow-hidden shadow-lg bg-[#191816] border border-[#2e2c28] select-none flex flex-col justify-end">
       {/* Background Image Carousel */}
       <img
         src={photos[photoIndex]?.url}
